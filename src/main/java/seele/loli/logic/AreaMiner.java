@@ -1,26 +1,36 @@
 package seele.loli.logic;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import seele.loli.item.UniversalToolItem;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import seele.loli.item.UniversalToolItem;
 
 /**
  * Breaks the targeted block plus every block in the cube of side (2 * range + 1) around it.
  * Follows the vanilla destruction sequence per block (playerWillDestroy -> removeBlock -> destroy ->
  * playerDestroy) so loot tables, enchantments (Fortune / Silk Touch), block entities, experience
- * and block-specific behaviour all work as usual. Drops are redirected to the player's feet.
+ * and block-specific behaviour all work as usual. All drops are collected, pre-merged into full
+ * stacks and spawned at the targeted block's position.
  */
 public final class AreaMiner {
 	/** Blocks within this Chebyshev distance from the centre also send break particles/sound. */
 	private static final int EFFECT_RADIUS = 2;
+	private static final int DEFAULT_MAX_STACK_SIZE = 64;
 
 	private AreaMiner() {
 	}
@@ -34,7 +44,8 @@ public final class AreaMiner {
 		int minZ = center.getZ() - radius;
 		int maxZ = center.getZ() + radius;
 
-		DropRedirect.set(player);
+		List<@NonNull ItemStack> drops = new ArrayList<>();
+		DropCollector.begin(drops);
 		try {
 			for (int x = minX; x <= maxX; x++) {
 				for (int y = minY; y <= maxY; y++) {
@@ -68,7 +79,59 @@ public final class AreaMiner {
 				}
 			}
 		} finally {
-			DropRedirect.clear();
+			DropCollector.end();
 		}
+		spawnMergedDrops(level, center, drops);
+	}
+
+	/** Pre-merges identical drops into full stacks, then spawns them at the mined block's position. */
+	private static void spawnMergedDrops(ServerLevel level, BlockPos pos, List<@NonNull ItemStack> drops) {
+		if (drops.isEmpty()) {
+			return;
+		}
+		List<@NonNull ItemStack> merged = new ArrayList<>();
+		for (ItemStack drop : drops) {
+			if (drop.isEmpty()) {
+				continue;
+			}
+			int remaining = drop.getCount();
+			for (ItemStack existing : merged) {
+				if (remaining <= 0) {
+					break;
+				}
+				if (!ItemStack.isSameItemSameComponents(existing, drop)) {
+					continue;
+				}
+				int space = maxStackSize(existing) - existing.getCount();
+				if (space <= 0) {
+					continue;
+				}
+				int moved = Math.min(space, remaining);
+				existing.grow(moved);
+				remaining -= moved;
+			}
+			int max = maxStackSize(drop);
+			while (remaining > 0) {
+				int take = Math.min(max, remaining);
+				merged.add(drop.copyWithCount(take));
+				remaining -= take;
+			}
+		}
+
+		RandomSource random = level.getRandom();
+		double halfHeight = EntityTypes.ITEM.getHeight() / 2.0;
+		for (ItemStack stack : merged) {
+			double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
+			double y = pos.getY() + 0.5 - halfHeight + (random.nextDouble() - 0.5) * 0.5;
+			double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
+			ItemEntity itemEntity = new ItemEntity(level, x, y, z, stack);
+			itemEntity.setDefaultPickUpDelay();
+			level.addFreshEntity(itemEntity);
+		}
+	}
+
+	private static int maxStackSize(ItemStack stack) {
+		@Nullable Integer max = stack.get(DataComponents.MAX_STACK_SIZE);
+		return max == null ? DEFAULT_MAX_STACK_SIZE : Math.max(1, max);
 	}
 }

@@ -24,6 +24,7 @@ public class UniversalToolItem extends Item {
 	public static final int MAX_RADIUS = 8;          // 1x1 .. 17x17
 	public static final int DEFAULT_RADIUS = 1;       // 3x3
 	public static final int FORTUNE_LEVEL = 10;
+	public static final int LOOTING_LEVEL = 10;
 
 	private static final String TAG_RANGE = "loli_tool_range";
 

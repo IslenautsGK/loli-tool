@@ -3,7 +3,8 @@
 	"package": "seele.loli.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"BlockDropRedirectMixin"
+		"BlockDropCollectMixin",
+		"ServerPlayerTickMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

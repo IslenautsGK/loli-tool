@@ -69,8 +69,10 @@ public class LoliToolClient implements ClientModInitializer {
 				if (UniversalToolItem.hasSilkTouch(stack)) {
 					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_on").withStyle(ChatFormatting.GREEN));
 				} else {
-					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_off", roman(UniversalToolItem.FORTUNE_LEVEL)).withStyle(ChatFormatting.GOLD));
+					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_off",
+							roman(UniversalToolItem.FORTUNE_LEVEL), roman(UniversalToolItem.LOOTING_LEVEL)).withStyle(ChatFormatting.GOLD));
 				}
+				lines.add(Component.translatable("item.loli-tool.universal_tool.blessing").withStyle(ChatFormatting.LIGHT_PURPLE));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_scroll").withStyle(ChatFormatting.DARK_GRAY));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_toggle",
 						TOGGLE_SILK.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.DARK_GRAY));

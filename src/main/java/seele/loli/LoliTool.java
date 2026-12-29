@@ -4,10 +4,12 @@ import java.util.Objects;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -36,6 +38,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
@@ -45,6 +48,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.logic.AreaMiner;
+import seele.loli.logic.ToolBuffs;
 import seele.loli.network.AdjustRangePayload;
 import seele.loli.network.ToggleSilkPayload;
 
@@ -84,6 +88,7 @@ public class LoliTool implements ModInitializer {
 		registerCreativeTabs();
 		registerMiningEvents();
 		registerCombatEvents();
+		registerPassiveEffects();
 		registerNetworking();
 
 		LOGGER.info("Loli Tool initialized.");
@@ -94,8 +99,10 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static ItemEnchantments defaultEnchantments(HolderLookup.Provider registries) {
+		HolderLookup.RegistryLookup<Enchantment> lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
 		ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-		mutable.set(registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE), UniversalToolItem.FORTUNE_LEVEL);
+		mutable.set(lookup.getOrThrow(Enchantments.FORTUNE), UniversalToolItem.FORTUNE_LEVEL);
+		mutable.set(lookup.getOrThrow(Enchantments.LOOTING), UniversalToolItem.LOOTING_LEVEL);
 		return mutable.toImmutable();
 	}
 
@@ -150,8 +157,13 @@ public class LoliTool implements ModInitializer {
 			DamageSource source = serverPlayer.damageSources().playerAttack(serverPlayer);
 			target.hurtServer(serverLevel, source, 1.0E9F);
 			if (target.isAlive() && !(target instanceof Player)) {
-				// Damage-immune / damage-capped mobs: genericKill still runs the normal death routine.
-				target.kill(serverLevel);
+				// Damage-immune / damage-capped mobs: a player-attributed genericKill bypasses invulnerability
+				// while still running the normal death routine (loot table with Looting X, experience, ...).
+				DamageSource killSource = new DamageSource(serverLevel.damageSources().genericKill().typeHolder(), serverPlayer, serverPlayer);
+				target.hurtServer(serverLevel, killSource, Float.MAX_VALUE);
+				if (target.isAlive()) {
+					target.kill(serverLevel);
+				}
 			}
 
 			serverPlayer.causeFoodExhaustion(0.1F);
@@ -159,6 +171,13 @@ public class LoliTool implements ModInitializer {
 			tool.hurtEnemy(target, serverPlayer);
 			return InteractionResult.SUCCESS;
 		});
+	}
+
+	private static void registerPassiveEffects() {
+		// Holding the tool: immune to damage and death (covers attacks, void, /kill, ...).
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((LivingEntity entity, DamageSource _, float _) -> ToolBuffs.allowDamage(entity));
+		// Holding the tool: no hunger drain + creative-style flight (applied per player tick by ServerPlayerTickMixin).
+		ServerPlayConnectionEvents.DISCONNECT.register((listener, _) -> ToolBuffs.onDisconnect(listener.player));
 	}
 
 	private static void registerNetworking() {
