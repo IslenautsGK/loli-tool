@@ -24,12 +24,12 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
 import seele.loli.client.hud.ToolHudElement;
 import seele.loli.client.render.AreaOutlineRenderer;
 import seele.loli.item.UniversalToolItem;
-import seele.loli.logic.AreaMiner;
 import seele.loli.network.AdjustRangePayload;
 import seele.loli.network.ToggleSilkPayload;
 
@@ -102,9 +102,9 @@ public class LoliToolClient implements ClientModInitializer {
 				return true;
 			}
 			int range = UniversalToolItem.getRange(stack);
-			if (range > 0) {
+			if (range > 0 && client.hitResult instanceof BlockHitResult blockHit) {
 				BlockPos target = outlineState.pos();
-				AreaOutlineRenderer.submit(context, target, range, AreaMiner.viewDirection(player));
+				AreaOutlineRenderer.submit(context, target, range, blockHit.getDirection());
 			}
 			return true;
 		});

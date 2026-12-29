@@ -11,8 +11,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Draws the wireframe box of the area that the universal tool will mine: a cube of side
- * 2 * range + 1 anchored at the targeted block and extending forward along the view direction,
- * so the player can see exactly which blocks one dig will break.
+ * 2 * range + 1 anchored at the targeted block and extending into the block, away from the
+ * face that is being hit, so the player can see exactly which blocks one dig will break.
  */
 public final class AreaOutlineRenderer {
 	/** Bright pink-magenta, matches the tool's palette and stands out against terrain. */
@@ -22,8 +22,9 @@ public final class AreaOutlineRenderer {
 	private AreaOutlineRenderer() {
 	}
 
-	public static void submit(LevelSubmitContext context, BlockPos center, int radius, Direction forward) {
+	public static void submit(LevelSubmitContext context, BlockPos center, int radius, Direction hitFace) {
 		Vec3 cameraPos = context.levelState().cameraRenderState.pos;
+		Direction forward = hitFace.getOpposite();
 		int dx = forward.getStepX();
 		int dy = forward.getStepY();
 		int dz = forward.getStepZ();

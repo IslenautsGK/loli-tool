@@ -115,7 +115,7 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerMiningEvents() {
-		AttackBlockCallback.EVENT.register((Player player, Level level, InteractionHand _, BlockPos pos, Direction _) -> {
+		AttackBlockCallback.EVENT.register((Player player, Level level, InteractionHand _, BlockPos pos, Direction hitFace) -> {
 			if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
 				return InteractionResult.PASS;
 			}
@@ -130,7 +130,7 @@ public class LoliTool implements ModInitializer {
 				return InteractionResult.PASS;
 			}
 			// Take over the vanilla block-breaking action and mine the whole area at once.
-			AreaMiner.mine(serverPlayer, serverLevel, pos, tool);
+			AreaMiner.mine(serverPlayer, serverLevel, pos, tool, hitFace);
 			return InteractionResult.SUCCESS;
 		});
 	}
