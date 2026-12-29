@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -16,12 +18,15 @@ import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * Breaks the targeted block plus every block in the cube of side (2 * range + 1) around it.
+ * Breaks the targeted block plus every block in the cube of side (2 * range + 1) that starts at
+ * the targeted block and extends forward along the player's view direction (snapped to the
+ * dominant axis), so blocks behind the targeted block / the player are never touched.
  * Follows the vanilla destruction sequence per block (playerWillDestroy -> removeBlock -> destroy ->
  * playerDestroy) so loot tables, enchantments (Fortune / Silk Touch), block entities, experience
  * and block-specific behaviour all work as usual. All drops are collected, pre-merged into full
@@ -35,14 +40,35 @@ public final class AreaMiner {
 	private AreaMiner() {
 	}
 
+	/** Dominant axis of the entity's view direction (one of the six {@link Direction}s). */
+	public static Direction viewDirection(Entity entity) {
+		Vec3 view = entity.getLookAngle();
+		double ax = Math.abs(view.x);
+		double ay = Math.abs(view.y);
+		double az = Math.abs(view.z);
+		if (ay >= ax && ay >= az) {
+			return view.y >= 0.0D ? Direction.UP : Direction.DOWN;
+		}
+		if (ax >= az) {
+			return view.x >= 0.0D ? Direction.EAST : Direction.WEST;
+		}
+		return view.z >= 0.0D ? Direction.SOUTH : Direction.NORTH;
+	}
+
 	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool) {
 		int radius = UniversalToolItem.getRange(tool);
-		int minX = center.getX() - radius;
-		int maxX = center.getX() + radius;
-		int minY = center.getY() - radius;
-		int maxY = center.getY() + radius;
-		int minZ = center.getZ() - radius;
-		int maxZ = center.getZ() + radius;
+		Direction forward = viewDirection(player);
+		int dx = forward.getStepX();
+		int dy = forward.getStepY();
+		int dz = forward.getStepZ();
+		// The cube is anchored at the targeted block: it extends 2*radius blocks forward along the view
+		// direction and +/-radius blocks sideways/vertically, so nothing behind the target is mined.
+		int minX = center.getX() + (dx == 0 ? -radius : Math.min(0, dx * 2 * radius));
+		int maxX = center.getX() + (dx == 0 ? radius : Math.max(0, dx * 2 * radius));
+		int minY = center.getY() + (dy == 0 ? -radius : Math.min(0, dy * 2 * radius));
+		int maxY = center.getY() + (dy == 0 ? radius : Math.max(0, dy * 2 * radius));
+		int minZ = center.getZ() + (dz == 0 ? -radius : Math.min(0, dz * 2 * radius));
+		int maxZ = center.getZ() + (dz == 0 ? radius : Math.max(0, dz * 2 * radius));
 
 		List<@NonNull ItemStack> drops = new ArrayList<>();
 		DropCollector.begin(drops);

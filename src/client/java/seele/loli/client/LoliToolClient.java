@@ -29,6 +29,7 @@ import seele.loli.LoliTool;
 import seele.loli.client.hud.ToolHudElement;
 import seele.loli.client.render.AreaOutlineRenderer;
 import seele.loli.item.UniversalToolItem;
+import seele.loli.logic.AreaMiner;
 import seele.loli.network.AdjustRangePayload;
 import seele.loli.network.ToggleSilkPayload;
 
@@ -103,7 +104,7 @@ public class LoliToolClient implements ClientModInitializer {
 			int range = UniversalToolItem.getRange(stack);
 			if (range > 0) {
 				BlockPos target = outlineState.pos();
-				AreaOutlineRenderer.submit(context, target, range);
+				AreaOutlineRenderer.submit(context, target, range, AreaMiner.viewDirection(player));
 			}
 			return true;
 		});

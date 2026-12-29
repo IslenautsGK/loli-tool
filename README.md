@@ -5,7 +5,7 @@ Fabric mod for Minecraft 26.4.1 that adds the **Universal Tool** (万能工具).
 ## Features
 
 - **Mines every block** — instantly breaks any block, including normally unbreakable ones (bedrock, barriers, command blocks, ...). Fluids (water / lava) are left untouched.
-- **Adjustable mining range** — breaks the targeted block plus every block in a cube around it (1×1 up to 17×17, default 3×3). While looking at a block with the tool, a wireframe box outlines the exact area that one dig will break.
+- **Adjustable mining range** — breaks the targeted block plus a (2r+1)³ cube that starts at the targeted block and extends forward along your view direction (1×1 up to 17×17, default 3×3), so blocks behind you are never touched. While looking at a block with the tool, a wireframe box outlines the exact area that one dig will break.
 - **Pre-merged drops at the mined block** — all drops from one mining action are collected, merged into full stacks and spawned at the position of the block you mined (e.g. 125 cobblestone become two stacks instead of 125 item entities), keeping large-area mining smooth.
 - **Fortune X + Looting X, toggleable Silk Touch** — block drops use Fortune X, mob drops use Looting X; press `G` to switch Silk Touch on/off.
 - **One-hit mob kills** — attacking a mob kills it instantly through the normal damage → death pipeline (loot table, experience, death message, advancements, death animation). Damage-immune mobs still die through the normal death routine.
