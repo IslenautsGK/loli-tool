@@ -174,9 +174,9 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerPassiveEffects() {
-		// Holding the tool: immune to damage and death (covers attacks, void, /kill, ...).
+		// Carrying the tool in the inventory: immune to damage and death (covers attacks, void, /kill, ...).
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((LivingEntity entity, DamageSource _, float _) -> ToolBuffs.allowDamage(entity));
-		// Holding the tool: no hunger drain + creative-style flight (applied per player tick by ServerPlayerTickMixin).
+		// Carrying the tool in the inventory: no hunger drain + creative-style flight (applied per player tick by ServerPlayerTickMixin).
 		ServerPlayConnectionEvents.DISCONNECT.register((listener, _) -> ToolBuffs.onDisconnect(listener.player));
 	}
 

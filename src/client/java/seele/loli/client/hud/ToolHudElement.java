@@ -8,10 +8,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
-import seele.loli.item.UniversalToolItem;
 import org.jspecify.annotations.Nullable;
+import seele.loli.item.UniversalToolItem;
+import seele.loli.logic.ToolBuffs;
 
-/** Shows the current mining range and Silk Touch state above the hotbar while holding the tool. */
+/** Shows the current mining range and Silk Touch state above the hotbar while the tool is carried. */
 public class ToolHudElement implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
@@ -20,8 +21,8 @@ public class ToolHudElement implements HudElement {
 		if (player == null) {
 			return;
 		}
-		ItemStack stack = player.getMainHandItem();
-		if (!(stack.getItem() instanceof UniversalToolItem)) {
+		@Nullable ItemStack stack = ToolBuffs.findCarriedTool(player);
+		if (stack == null) {
 			return;
 		}
 
@@ -35,6 +36,6 @@ public class ToolHudElement implements HudElement {
 		int width = client.font.width(line);
 		int x = (graphics.guiWidth() - width) / 2;
 		int y = graphics.guiHeight() - 57;
-		graphics.text(client.font, line, x, y, 0xFFFFFFFF, true);
+		graphics.textWithBackdrop(client.font, line, x, y, width, 0xFFFFFFFF);
 	}
 }

@@ -7,13 +7,17 @@ import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * Passive effects granted while a player holds the universal tool (main hand or off hand):
- * immunity to all damage and death, no hunger drain, and creative-style flight.
+ * Passive effects granted while a player carries the universal tool anywhere in the inventory
+ * (main inventory, hotbar or offhand): immunity to all damage and death, no hunger drain,
+ * and creative-style flight.
  */
 public final class ToolBuffs {
 	private static final int MAX_FOOD = 20;
@@ -24,19 +28,30 @@ public final class ToolBuffs {
 	private ToolBuffs() {
 	}
 
-	public static boolean isHolding(Player player) {
-		return player.getMainHandItem().getItem() instanceof UniversalToolItem
-				|| player.getOffhandItem().getItem() instanceof UniversalToolItem;
+	/** Returns the carried universal tool (inventory, hotbar, armor slots or offhand), or null if none. */
+	public static @Nullable ItemStack findCarriedTool(Player player) {
+		Inventory inventory = player.getInventory();
+		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+			ItemStack stack = inventory.getItem(slot);
+			if (stack.getItem() instanceof UniversalToolItem) {
+				return stack;
+			}
+		}
+		return null;
 	}
 
-	/** ServerLivingEntityEvents.ALLOW_DAMAGE: holders take no damage at all (attacks, void, /kill, ...). */
+	public static boolean isCarried(Player player) {
+		return findCarriedTool(player) != null;
+	}
+
+	/** ServerLivingEntityEvents.ALLOW_DAMAGE: carriers take no damage at all (attacks, void, /kill, ...). */
 	public static boolean allowDamage(LivingEntity entity) {
-		return !(entity instanceof Player player && isHolding(player));
+		return !(entity instanceof Player player && isCarried(player));
 	}
 
 	public static void tick(ServerPlayer player) {
 		UUID uuid = player.getUUID();
-		if (isHolding(player)) {
+		if (isCarried(player)) {
 			keepFed(player);
 			grantFlight(player, uuid);
 		} else {

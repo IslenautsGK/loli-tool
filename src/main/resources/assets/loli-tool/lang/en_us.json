@@ -3,7 +3,7 @@
   "item.loli-tool.universal_tool.range": "Mining range: %s×%s",
   "item.loli-tool.universal_tool.silk_on": "Silk Touch: ON",
   "item.loli-tool.universal_tool.silk_off": "Silk Touch: OFF (Fortune %s / Looting %s)",
-  "item.loli-tool.universal_tool.blessing": "Holder: immune to damage & death, no hunger drain, can fly",
+  "item.loli-tool.universal_tool.blessing": "Carried in inventory: immune to damage & death, no hunger drain, can fly",
   "item.loli-tool.universal_tool.hint_scroll": "Shift + Scroll Wheel: adjust mining range",
   "item.loli-tool.universal_tool.hint_toggle": "Press %s: toggle Silk Touch",
   "key.loli-tool.toggle_silk": "Toggle Silk Touch",

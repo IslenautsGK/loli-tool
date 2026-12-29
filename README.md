@@ -9,7 +9,7 @@ Fabric mod for Minecraft 26.4.1 that adds the **Universal Tool** (万能工具).
 - **Pre-merged drops at the mined block** — all drops from one mining action are collected, merged into full stacks and spawned at the position of the block you mined (e.g. 125 cobblestone become two stacks instead of 125 item entities), keeping large-area mining smooth.
 - **Fortune X + Looting X, toggleable Silk Touch** — block drops use Fortune X, mob drops use Looting X; press `G` to switch Silk Touch on/off.
 - **One-hit mob kills** — attacking a mob kills it instantly through the normal damage → death pipeline (loot table, experience, death message, advancements, death animation). Damage-immune mobs still die through the normal death routine.
-- **Blessing while held** — holding the tool (main hand or off hand) makes the player immune to all damage and death (attacks, fall, void, `/kill`, ...), keeps hunger and saturation full, and grants creative-style flight (double-tap jump). Releasing the tool revokes the granted flight.
+- **Blessing while carried** — carrying the tool anywhere in the inventory (hotbar, main inventory or offhand) makes the player immune to all damage and death (attacks, fall, void, `/kill`, ...), keeps hunger and saturation full, and grants creative-style flight (double-tap jump). Losing the tool revokes the granted flight.
 - **Creative tab + crafting recipe** — appears in the *Tools & Utilities* and *Combat* creative tabs, and can be crafted:
 
 ```
@@ -25,7 +25,7 @@ Gold Block  Nether Star  Gold Block
 | Adjust mining range | Hold `Shift` + mouse wheel (while holding the tool) |
 | Toggle Silk Touch | `G` (rebindable in Controls → Loli Tool) |
 
-A status line above the hotbar shows the current range and Silk Touch state while the tool is held.
+A status line above the hotbar (with a vanilla-style backdrop) shows the current range and Silk Touch state whenever the tool is carried.
 
 ## Build
 
