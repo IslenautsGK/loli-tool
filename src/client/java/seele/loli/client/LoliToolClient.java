@@ -10,17 +10,24 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.event.client.player.ClientHotbarScrollEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
 import seele.loli.client.hud.ToolHudElement;
+import seele.loli.client.render.AreaOutlineRenderer;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.network.AdjustRangePayload;
 import seele.loli.network.ToggleSilkPayload;
@@ -81,6 +88,25 @@ public class LoliToolClient implements ClientModInitializer {
 
 		// Small status line above the hotbar while holding the tool.
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LoliTool.id("tool_hud"), new ToolHudElement());
+
+		// Wireframe box around the area that will be mined when looking at a block with the tool.
+		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((LevelSubmitContext context, BlockOutlineRenderState outlineState) -> {
+			Minecraft client = Minecraft.getInstance();
+			@Nullable LocalPlayer player = client.player;
+			if (player == null) {
+				return true;
+			}
+			ItemStack stack = player.getMainHandItem();
+			if (!(stack.getItem() instanceof UniversalToolItem)) {
+				return true;
+			}
+			int range = UniversalToolItem.getRange(stack);
+			if (range > 0) {
+				BlockPos target = outlineState.pos();
+				AreaOutlineRenderer.submit(context, target, range);
+			}
+			return true;
+		});
 	}
 
 	public static boolean isShiftDown() {
