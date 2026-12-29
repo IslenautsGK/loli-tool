@@ -1,0 +1,16 @@
+{
+  "item.loli-tool.universal_tool": "Universal Tool",
+  "item.loli-tool.universal_tool.range": "Mining range: %s×%s",
+  "item.loli-tool.universal_tool.silk_on": "Silk Touch: ON",
+  "item.loli-tool.universal_tool.silk_off": "Silk Touch: OFF (Fortune %s)",
+  "item.loli-tool.universal_tool.hint_scroll": "Shift + Scroll Wheel: adjust mining range",
+  "item.loli-tool.universal_tool.hint_toggle": "Press %s: toggle Silk Touch",
+  "key.loli-tool.toggle_silk": "Toggle Silk Touch",
+  "key.category.loli-tool.general": "Loli Tool",
+  "message.loli-tool.range": "Mining range: %s×%s",
+  "message.loli-tool.silk_on": "Silk Touch: ON",
+  "message.loli-tool.silk_off": "Silk Touch: OFF",
+  "hud.loli-tool.status": "Range %s  |  Silk Touch: %s",
+  "hud.loli-tool.silk_on": "ON",
+  "hud.loli-tool.silk_off": "OFF"
+}

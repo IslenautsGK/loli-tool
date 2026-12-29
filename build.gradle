@@ -4,11 +4,7 @@ plugins {
 }
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	mavenCentral()
 }
 
 loom {
@@ -29,6 +25,11 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Compile-time nullness checking: Error Prone + NullAway (JSpecify @NullMarked / @Nullable).
+	compileOnly "com.google.errorprone:error_prone_annotations:2.54.0"
+	annotationProcessor "com.google.errorprone:error_prone_core:2.54.0"
+	annotationProcessor "com.uber.nullaway:nullaway:0.14.4"
 }
 
 processResources {
@@ -42,6 +43,25 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
+	it.options.encoding = "UTF-8"
+	// All javac lint warnings (deprecation, unchecked, ...).
+	it.options.compilerArgs += ["-Xlint:all", "-Xmaxwarns", "1000", "-XDcompilePolicy=simple", "-XDshould-stop.ifError=FLOW"]
+	// NullAway runs inside javac as an Error Prone plugin and fails the build on nullness errors.
+	it.options.compilerArgs += ["-Xplugin:ErrorProne -XepDisableAllChecks -Xep:NullAway:ERROR " +
+		"-XepOpt:NullAway:JSpecifyMode=true -XepOpt:NullAway:OnlyNullMarked=true"]
+	it.options.fork = true
+	it.options.forkOptions.jvmArgs += [
+		"--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+		"--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED",
+		"--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED",
+		"--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED",
+		"--add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED",
+		"--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED",
+		"--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
+		"--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+		"--add-opens=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",
+		"--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED"
+	]
 }
 
 java {

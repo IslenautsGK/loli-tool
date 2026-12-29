@@ -3,7 +3,7 @@
 	"id": "loli-tool",
 	"version": "${version}",
 	"name": "Loli Tool",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Adds the Universal Tool: mines every block in an adjustable area, drops everything at your feet and one-shots mobs through the normal death flow.",
 	"authors": [
 		"Me!"
 	],
@@ -23,11 +23,7 @@
 		]
 	},
 	"mixins": [
-		"loli-tool.mixins.json",
-		{
-			"config": "loli-tool.client.mixins.json",
-			"environment": "client"
-		}
+		"loli-tool.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",

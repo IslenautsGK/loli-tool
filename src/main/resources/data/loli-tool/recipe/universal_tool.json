@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "minecraft:diamond_block",
+    "G": "minecraft:gold_block",
+    "N": "minecraft:nether_star"
+  },
+  "pattern": [
+    " D ",
+    "GNG",
+    " D "
+  ],
+  "result": {
+    "id": "loli-tool:universal_tool",
+    "count": 1
+  }
+}
