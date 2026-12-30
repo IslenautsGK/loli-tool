@@ -34,7 +34,7 @@ public final class AreaMiner {
 	private AreaMiner() {
 	}
 
-	// JDT treats the element type of BlockPos.betweenClosed's legacy Iterable as unknown nullness.
+	// JDT treats BlockPos.betweenClosed's Iterable<BlockPos> element as legacy (unknown nullness).
 	@SuppressWarnings("null")
 	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
 		var radius = UniversalToolItem.getRange(tool);
@@ -52,13 +52,10 @@ public final class AreaMiner {
 		var minZ = center.getZ() + (dz == 0 ? -radius : Math.min(0, dz * 2 * radius));
 		var maxZ = center.getZ() + (dz == 0 ? radius : Math.max(0, dz * 2 * radius));
 
-		var min = new BlockPos(minX, minY, minZ);
-		var max = new BlockPos(maxX, maxY, maxZ);
-
 		var drops = new ArrayList<@NonNull ItemStack>();
 		DropCollector.begin(drops);
 		try {
-			for (var pos : BlockPos.betweenClosed(min, max)) {
+			for (var pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
 				if (!level.isInWorldBounds(pos)) {
 					continue;
 				}
