@@ -26,7 +26,7 @@ public final class DropCollector {
 	}
 
 	public static void add(ItemStack stack) {
-		@Nullable List<@NonNull ItemStack> list = COLLECTED.get();
+		var list = COLLECTED.get();
 		if (list != null) {
 			list.add(stack);
 		}

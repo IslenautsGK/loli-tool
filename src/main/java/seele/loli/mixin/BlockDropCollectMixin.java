@@ -18,7 +18,6 @@ import seele.loli.logic.DropCollector;
  */
 @Mixin(Block.class)
 public abstract class BlockDropCollectMixin {
-	@SuppressWarnings("unused")
 	@Inject(method = "popResource(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/item/ItemStack;)V",
 			at = @At("HEAD"), cancellable = true)
 	private static void loli$collectDrop(Level level, BlockPos pos, ItemStack stack, CallbackInfo ci) {

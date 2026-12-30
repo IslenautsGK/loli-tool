@@ -8,17 +8,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 import seele.loli.item.UniversalToolItem;
 
 /**
@@ -39,40 +35,40 @@ public final class AreaMiner {
 	}
 
 	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
-		int radius = UniversalToolItem.getRange(tool);
+		var radius = UniversalToolItem.getRange(tool);
 		// Extend into the block, away from the face that was clicked (e.g. hitting the north face -> go south).
-		Direction forward = hitFace.getOpposite();
-		int dx = forward.getStepX();
-		int dy = forward.getStepY();
-		int dz = forward.getStepZ();
+		var forward = hitFace.getOpposite();
+		var dx = forward.getStepX();
+		var dy = forward.getStepY();
+		var dz = forward.getStepZ();
 		// The cube is anchored at the targeted block: it extends 2*radius blocks into the block along the
 		// hit-face normal and +/-radius blocks sideways/vertically, so nothing behind the target is mined.
-		int minX = center.getX() + (dx == 0 ? -radius : Math.min(0, dx * 2 * radius));
-		int maxX = center.getX() + (dx == 0 ? radius : Math.max(0, dx * 2 * radius));
-		int minY = center.getY() + (dy == 0 ? -radius : Math.min(0, dy * 2 * radius));
-		int maxY = center.getY() + (dy == 0 ? radius : Math.max(0, dy * 2 * radius));
-		int minZ = center.getZ() + (dz == 0 ? -radius : Math.min(0, dz * 2 * radius));
-		int maxZ = center.getZ() + (dz == 0 ? radius : Math.max(0, dz * 2 * radius));
+		var minX = center.getX() + (dx == 0 ? -radius : Math.min(0, dx * 2 * radius));
+		var maxX = center.getX() + (dx == 0 ? radius : Math.max(0, dx * 2 * radius));
+		var minY = center.getY() + (dy == 0 ? -radius : Math.min(0, dy * 2 * radius));
+		var maxY = center.getY() + (dy == 0 ? radius : Math.max(0, dy * 2 * radius));
+		var minZ = center.getZ() + (dz == 0 ? -radius : Math.min(0, dz * 2 * radius));
+		var maxZ = center.getZ() + (dz == 0 ? radius : Math.max(0, dz * 2 * radius));
 
-		List<@NonNull ItemStack> drops = new ArrayList<>();
+		var drops = new ArrayList<@NonNull ItemStack>();
 		DropCollector.begin(drops);
 		try {
-			for (int x = minX; x <= maxX; x++) {
-				for (int y = minY; y <= maxY; y++) {
-					for (int z = minZ; z <= maxZ; z++) {
-						BlockPos p = new BlockPos(x, y, z);
+			for (var x = minX; x <= maxX; x++) {
+				for (var y = minY; y <= maxY; y++) {
+					for (var z = minZ; z <= maxZ; z++) {
+						var p = new BlockPos(x, y, z);
 						if (!level.isInWorldBounds(p)) {
 							continue;
 						}
-						BlockState state = level.getBlockState(p);
+						var state = level.getBlockState(p);
 						if (state.isAir() || state.getBlock() instanceof LiquidBlock) {
 							continue;
 						}
 
-						@Nullable BlockEntity blockEntity = state.hasBlockEntity() ? level.getBlockEntity(p) : null;
-						Block block = state.getBlock();
-						BlockState adjusted = block.playerWillDestroy(level, p, state, player);
-						boolean removed = level.removeBlock(p, false);
+						var blockEntity = state.hasBlockEntity() ? level.getBlockEntity(p) : null;
+						var block = state.getBlock();
+						var adjusted = block.playerWillDestroy(level, p, state, player);
+						var removed = level.removeBlock(p, false);
 						if (!removed) {
 							continue;
 						}
@@ -99,49 +95,49 @@ public final class AreaMiner {
 		if (drops.isEmpty()) {
 			return;
 		}
-		List<@NonNull ItemStack> merged = new ArrayList<>();
-		for (ItemStack drop : drops) {
+		var merged = new ArrayList<@NonNull ItemStack>();
+		for (var drop : drops) {
 			if (drop.isEmpty()) {
 				continue;
 			}
-			int remaining = drop.getCount();
-			for (ItemStack existing : merged) {
+			var remaining = drop.getCount();
+			for (var existing : merged) {
 				if (remaining <= 0) {
 					break;
 				}
 				if (!ItemStack.isSameItemSameComponents(existing, drop)) {
 					continue;
 				}
-				int space = maxStackSize(existing) - existing.getCount();
+				var space = maxStackSize(existing) - existing.getCount();
 				if (space <= 0) {
 					continue;
 				}
-				int moved = Math.min(space, remaining);
+				var moved = Math.min(space, remaining);
 				existing.grow(moved);
 				remaining -= moved;
 			}
-			int max = maxStackSize(drop);
+			var max = maxStackSize(drop);
 			while (remaining > 0) {
-				int take = Math.min(max, remaining);
+				var take = Math.min(max, remaining);
 				merged.add(drop.copyWithCount(take));
 				remaining -= take;
 			}
 		}
 
-		RandomSource random = level.getRandom();
-		double halfHeight = EntityTypes.ITEM.getHeight() / 2.0;
-		for (ItemStack stack : merged) {
-			double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
-			double y = pos.getY() + 0.5 - halfHeight + (random.nextDouble() - 0.5) * 0.5;
-			double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
-			ItemEntity itemEntity = new ItemEntity(level, x, y, z, stack);
+		var random = level.getRandom();
+		var halfHeight = EntityTypes.ITEM.getHeight() / 2.0;
+		for (var stack : merged) {
+			var x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
+			var y = pos.getY() + 0.5 - halfHeight + (random.nextDouble() - 0.5) * 0.5;
+			var z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
+			var itemEntity = new ItemEntity(level, x, y, z, stack);
 			itemEntity.setDefaultPickUpDelay();
 			level.addFreshEntity(itemEntity);
 		}
 	}
 
 	private static int maxStackSize(ItemStack stack) {
-		@Nullable Integer max = stack.get(DataComponents.MAX_STACK_SIZE);
+		var max = stack.get(DataComponents.MAX_STACK_SIZE);
 		return max == null ? DEFAULT_MAX_STACK_SIZE : Math.max(1, max);
 	}
 }

@@ -11,8 +11,8 @@ public record AdjustRangePayload(int delta) implements CustomPacketPayload {
 	public static final Type<AdjustRangePayload> TYPE = new Type<>(LoliTool.id("adjust_range"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, AdjustRangePayload> STREAM_CODEC =
 			StreamCodec.<RegistryFriendlyByteBuf, AdjustRangePayload, Integer>composite(ByteBufCodecs.VAR_INT,
-					(AdjustRangePayload payload) -> payload.delta(),
-					(Integer delta) -> new AdjustRangePayload(delta));
+					payload -> payload.delta(),
+					delta -> new AdjustRangePayload(delta));
 
 	@Override
 	public Type<? extends CustomPacketPayload> type() {

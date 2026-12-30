@@ -6,10 +6,7 @@ import java.util.UUID;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Abilities;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 import seele.loli.item.UniversalToolItem;
@@ -30,9 +27,9 @@ public final class ToolBuffs {
 
 	/** Returns the carried universal tool (inventory, hotbar, armor slots or offhand), or null if none. */
 	public static @Nullable ItemStack findCarriedTool(Player player) {
-		Inventory inventory = player.getInventory();
-		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-			ItemStack stack = inventory.getItem(slot);
+		var inventory = player.getInventory();
+		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
+			var stack = inventory.getItem(slot);
 			if (stack.getItem() instanceof UniversalToolItem) {
 				return stack;
 			}
@@ -50,7 +47,7 @@ public final class ToolBuffs {
 	}
 
 	public static void tick(ServerPlayer player) {
-		UUID uuid = player.getUUID();
+		var uuid = player.getUUID();
 		if (isCarried(player)) {
 			keepFed(player);
 			grantFlight(player, uuid);
@@ -60,7 +57,7 @@ public final class ToolBuffs {
 	}
 
 	private static void keepFed(ServerPlayer player) {
-		FoodData food = player.getFoodData();
+		var food = player.getFoodData();
 		if (food.getFoodLevel() < MAX_FOOD) {
 			food.setFoodLevel(MAX_FOOD);
 		}
@@ -70,7 +67,7 @@ public final class ToolBuffs {
 	}
 
 	private static void grantFlight(ServerPlayer player, UUID uuid) {
-		Abilities abilities = player.getAbilities();
+		var abilities = player.getAbilities();
 		if (!abilities.mayfly) {
 			abilities.mayfly = true;
 			player.onUpdateAbilities();
@@ -82,7 +79,7 @@ public final class ToolBuffs {
 		if (!FLIGHT_GRANTED.remove(uuid) || player.isCreative() || player.isSpectator()) {
 			return;
 		}
-		Abilities abilities = player.getAbilities();
+		var abilities = player.getAbilities();
 		abilities.mayfly = false;
 		abilities.flying = false;
 		player.onUpdateAbilities();

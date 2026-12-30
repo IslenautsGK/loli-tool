@@ -4,37 +4,33 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 import seele.loli.item.UniversalToolItem;
 
 /** Shows the current mining range and Silk Touch state above the hotbar while holding the tool. */
 public class ToolHudElement implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		Minecraft client = Minecraft.getInstance();
-		@Nullable LocalPlayer player = client.player;
+		var client = Minecraft.getInstance();
+		var player = client.player;
 		if (player == null) {
 			return;
 		}
-		ItemStack stack = player.getMainHandItem();
+		var stack = player.getMainHandItem();
 		if (!(stack.getItem() instanceof UniversalToolItem)) {
 			return;
 		}
 
-		int side = UniversalToolItem.getRange(stack) * 2 + 1;
-		boolean silk = UniversalToolItem.hasSilkTouch(stack);
-		MutableComponent line = Component.translatable("hud.loli-tool.status",
+		var side = UniversalToolItem.getRange(stack) * 2 + 1;
+		var silk = UniversalToolItem.hasSilkTouch(stack);
+		var line = Component.translatable("hud.loli-tool.status",
 				Component.literal(side + "×" + side).withStyle(ChatFormatting.AQUA),
 				Component.translatable(silk ? "hud.loli-tool.silk_on" : "hud.loli-tool.silk_off")
 						.withStyle(silk ? ChatFormatting.AQUA : ChatFormatting.GOLD));
 
-		int width = client.font.width(line);
-		int x = (graphics.guiWidth() - width) / 2;
-		int y = graphics.guiHeight() - 57;
+		var width = client.font.width(line);
+		var x = (graphics.guiWidth() - width) / 2;
+		var y = graphics.guiHeight() - 57;
 		graphics.text(client.font, line, x, y, 0xFFFFFFFF, true);
 	}
 }

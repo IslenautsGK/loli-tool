@@ -5,15 +5,12 @@ import java.util.Objects;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTabOutput;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -35,10 +32,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
@@ -99,15 +94,15 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static ItemEnchantments defaultEnchantments(HolderLookup.Provider registries) {
-		HolderLookup.RegistryLookup<Enchantment> lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
-		ItemEnchantments.Mutable mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+		var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
+		var mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
 		mutable.set(lookup.getOrThrow(Enchantments.FORTUNE), UniversalToolItem.FORTUNE_LEVEL);
 		mutable.set(lookup.getOrThrow(Enchantments.LOOTING), UniversalToolItem.LOOTING_LEVEL);
 		return mutable.toImmutable();
 	}
 
 	private static void registerCreativeTabs() {
-		CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((CreativeModeTab tab, FabricCreativeModeTabOutput output) -> {
+		CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((var tab, var output) -> {
 			BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(tab)
 					.filter(key -> TOOLS_TAB.equals(key) || COMBAT_TAB.equals(key))
 					.ifPresent(_ -> output.accept(UNIVERSAL_TOOL));
@@ -115,11 +110,11 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerMiningEvents() {
-		AttackBlockCallback.EVENT.register((Player player, Level level, InteractionHand _, BlockPos pos, Direction hitFace) -> {
+		AttackBlockCallback.EVENT.register((var player, var level, var _, var pos, var hitFace) -> {
 			if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
 				return InteractionResult.PASS;
 			}
-			ItemStack tool = serverPlayer.getMainHandItem();
+			var tool = serverPlayer.getMainHandItem();
 			if (!(tool.getItem() instanceof UniversalToolItem)) {
 				return InteractionResult.PASS;
 			}
@@ -136,11 +131,12 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerCombatEvents() {
+		// Explicit parameter types are required here so the @Nullable EntityHitResult matches the callback signature for NullAway.
 		AttackEntityCallback.EVENT.register((Player player, Level level, InteractionHand _, Entity entity, @Nullable EntityHitResult _) -> {
 			if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
 				return InteractionResult.PASS;
 			}
-			ItemStack tool = serverPlayer.getMainHandItem();
+			var tool = serverPlayer.getMainHandItem();
 			if (!(tool.getItem() instanceof UniversalToolItem)) {
 				return InteractionResult.PASS;
 			}
@@ -154,12 +150,12 @@ public class LoliTool implements ModInitializer {
 
 			// One-hit kill through the vanilla damage -> death pipeline (loot table, experience,
 			// death message, advancements, death animation...).
-			DamageSource source = serverPlayer.damageSources().playerAttack(serverPlayer);
+			var source = serverPlayer.damageSources().playerAttack(serverPlayer);
 			target.hurtServer(serverLevel, source, 1.0E9F);
 			if (target.isAlive() && !(target instanceof Player)) {
 				// Damage-immune / damage-capped mobs: a player-attributed genericKill bypasses invulnerability
 				// while still running the normal death routine (loot table with Looting X, experience, ...).
-				DamageSource killSource = new DamageSource(serverLevel.damageSources().genericKill().typeHolder(), serverPlayer, serverPlayer);
+				var killSource = new DamageSource(serverLevel.damageSources().genericKill().typeHolder(), serverPlayer, serverPlayer);
 				target.hurtServer(serverLevel, killSource, Float.MAX_VALUE);
 				if (target.isAlive()) {
 					target.kill(serverLevel);
@@ -175,39 +171,39 @@ public class LoliTool implements ModInitializer {
 
 	private static void registerPassiveEffects() {
 		// Carrying the tool in the inventory: immune to damage and death (covers attacks, void, /kill, ...).
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((LivingEntity entity, DamageSource _, float _) -> ToolBuffs.allowDamage(entity));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((var entity, var _, var _) -> ToolBuffs.allowDamage(entity));
 		// Carrying the tool in the inventory: no hunger drain + creative-style flight (applied per player tick by ServerPlayerTickMixin).
-		ServerPlayConnectionEvents.DISCONNECT.register((listener, _) -> ToolBuffs.onDisconnect(listener.player));
+		ServerPlayConnectionEvents.DISCONNECT.register((var listener, var _) -> ToolBuffs.onDisconnect(listener.player));
 	}
 
 	private static void registerNetworking() {
 		PayloadTypeRegistry.serverboundPlay().register(AdjustRangePayload.TYPE, AdjustRangePayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ToggleSilkPayload.TYPE, ToggleSilkPayload.STREAM_CODEC);
 
-		ServerPlayNetworking.registerGlobalReceiver(AdjustRangePayload.TYPE, (AdjustRangePayload payload, ServerPlayNetworking.Context context) -> {
-			ServerPlayer player = context.player();
-			ItemStack stack = player.getMainHandItem();
+		ServerPlayNetworking.registerGlobalReceiver(AdjustRangePayload.TYPE, (var payload, var context) -> {
+			var player = context.player();
+			var stack = player.getMainHandItem();
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return;
 			}
-			int current = UniversalToolItem.getRange(stack);
-			int next = Math.clamp(current + payload.delta(), 0, UniversalToolItem.MAX_RADIUS);
+			var current = UniversalToolItem.getRange(stack);
+			var next = Math.clamp(current + payload.delta(), 0, UniversalToolItem.MAX_RADIUS);
 			if (next == current) {
 				return;
 			}
 			UniversalToolItem.setRange(stack, next);
-			int side = next * 2 + 1;
+			var side = next * 2 + 1;
 			player.sendOverlayMessage(Component.translatable("message.loli-tool.range", side, side).withStyle(ChatFormatting.LIGHT_PURPLE));
 			player.containerMenu.broadcastChanges();
 		});
 
-		ServerPlayNetworking.registerGlobalReceiver(ToggleSilkPayload.TYPE, (ToggleSilkPayload _, ServerPlayNetworking.Context context) -> {
-			ServerPlayer player = context.player();
-			ItemStack stack = player.getMainHandItem();
+		ServerPlayNetworking.registerGlobalReceiver(ToggleSilkPayload.TYPE, (var _, var context) -> {
+			var player = context.player();
+			var stack = player.getMainHandItem();
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return;
 			}
-			boolean silk = UniversalToolItem.toggleSilkTouch(stack, player.level().registryAccess());
+			var silk = UniversalToolItem.toggleSilkTouch(stack, player.level().registryAccess());
 			player.sendOverlayMessage(Component.translatable(silk ? "message.loli-tool.silk_on" : "message.loli-tool.silk_off")
 					.withStyle(silk ? ChatFormatting.AQUA : ChatFormatting.GOLD));
 			player.containerMenu.broadcastChanges();

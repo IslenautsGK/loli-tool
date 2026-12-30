@@ -1,7 +1,5 @@
 package seele.loli.client;
 
-import java.util.List;
-
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -11,21 +9,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.event.client.player.ClientHotbarScrollEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
 import seele.loli.client.hud.ToolHudElement;
 import seele.loli.client.render.AreaOutlineRenderer;
@@ -42,18 +31,18 @@ public class LoliToolClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		// Shift + mouse wheel while holding the tool: adjust mining radius instead of switching slots.
-		ClientHotbarScrollEvents.ALLOW.register((Inventory inventory, int _, int _, double _, double yOffset) -> {
-			Minecraft client = Minecraft.getInstance();
+		ClientHotbarScrollEvents.ALLOW.register((var inventory, var _, var _, var _, var yOffset) -> {
+			var client = Minecraft.getInstance();
 			if (client.player == null || yOffset == 0.0D) {
 				return true;
 			}
-			ItemStack stack = inventory.getSelectedItem();
+			var stack = inventory.getSelectedItem();
 			if (!(stack.getItem() instanceof UniversalToolItem) || !isShiftDown()) {
 				return true;
 			}
-			int current = UniversalToolItem.getRange(stack);
-			int delta = yOffset > 0.0D ? 1 : -1;
-			int next = Math.clamp(current + delta, 0, UniversalToolItem.MAX_RADIUS);
+			var current = UniversalToolItem.getRange(stack);
+			var delta = yOffset > 0.0D ? 1 : -1;
+			var next = Math.clamp(current + delta, 0, UniversalToolItem.MAX_RADIUS);
 			if (next != current) {
 				ClientPlayNetworking.send(new AdjustRangePayload(delta));
 			}
@@ -61,7 +50,7 @@ public class LoliToolClient implements ClientModInitializer {
 		});
 
 		// Toggle Silk Touch with a key press.
-		ClientTickEvents.END_CLIENT_TICK.register((Minecraft client) -> {
+		ClientTickEvents.END_CLIENT_TICK.register((var client) -> {
 			while (TOGGLE_SILK.consumeClick()) {
 				if (client.player != null && client.player.getMainHandItem().getItem() instanceof UniversalToolItem) {
 					ClientPlayNetworking.send(ToggleSilkPayload.INSTANCE);
@@ -70,9 +59,9 @@ public class LoliToolClient implements ClientModInitializer {
 		});
 
 		// Tooltip: current range / Silk Touch state + hints with the actually bound keys.
-		ItemTooltipCallback.EVENT.register((ItemStack stack, Item.TooltipContext _, TooltipFlag _, List<Component> lines) -> {
+		ItemTooltipCallback.EVENT.register((var stack, var _, var _, var lines) -> {
 			if (stack.getItem() instanceof UniversalToolItem) {
-				int side = UniversalToolItem.getRange(stack) * 2 + 1;
+				var side = UniversalToolItem.getRange(stack) * 2 + 1;
 				lines.add(Component.translatable("item.loli-tool.universal_tool.range", side, side).withStyle(ChatFormatting.AQUA));
 				if (UniversalToolItem.hasSilkTouch(stack)) {
 					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_on").withStyle(ChatFormatting.GREEN));
@@ -91,19 +80,19 @@ public class LoliToolClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LoliTool.id("tool_hud"), new ToolHudElement());
 
 		// Wireframe box around the area that will be mined when looking at a block with the tool.
-		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((LevelSubmitContext context, BlockOutlineRenderState outlineState) -> {
-			Minecraft client = Minecraft.getInstance();
-			@Nullable LocalPlayer player = client.player;
+		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((var context, var outlineState) -> {
+			var client = Minecraft.getInstance();
+			var player = client.player;
 			if (player == null) {
 				return true;
 			}
-			ItemStack stack = player.getMainHandItem();
+			var stack = player.getMainHandItem();
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return true;
 			}
-			int range = UniversalToolItem.getRange(stack);
+			var range = UniversalToolItem.getRange(stack);
 			if (range > 0 && client.hitResult instanceof BlockHitResult blockHit) {
-				BlockPos target = outlineState.pos();
+				var target = outlineState.pos();
 				AreaOutlineRenderer.submit(context, target, range, blockHit.getDirection());
 			}
 			return true;
