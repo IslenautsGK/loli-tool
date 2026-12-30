@@ -14,7 +14,7 @@ import seele.loli.item.ToolSettings;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.network.RangeKillPayload;
 
-/** Sends the cone range-kill request when the player left-clicks air while holding the tool. */
+/** 玩家手持工具左键点击空气时，发送锥形范围击杀请求。 */
 @Mixin(Minecraft.class)
 public abstract class MinecraftAttackMixin {
 	@Shadow
@@ -26,7 +26,7 @@ public abstract class MinecraftAttackMixin {
 
 	@Inject(method = "startAttack", at = @At("HEAD"))
 	private void loli$rangeKillOnAirClick(CallbackInfoReturnable<Boolean> cir) {
-		// Copy the shadowed fields into locals so null analysis keeps the null checks across the calls below.
+		// 将 Shadow 字段复制到局部变量，使空值分析能在后续调用之间保留空值检查。
 		var player = this.player;
 		var hitResult = this.hitResult;
 		if (this.missTime > 0 || player == null || hitResult == null

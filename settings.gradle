@@ -8,5 +8,5 @@ pluginManagement {
 	}
 }
 
-// Should match your modid
+// 应与模组 id 保持一致
 rootProject.name = 'loli-tool'

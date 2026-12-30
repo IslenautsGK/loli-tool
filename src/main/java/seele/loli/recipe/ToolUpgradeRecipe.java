@@ -29,13 +29,12 @@ import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * Shaped crafting recipe that upgrades a universal tool of {@code from_tier} to the next tier,
- * keeping the tool's existing configuration and enchantments. The pattern contains exactly one
- * universal tool slot (any tier) plus the tier's materials; matching additionally requires the
- * tool's current tier to equal {@code from_tier}.
+ * 有序合成配方，将 {@code from_tier} 阶段的万能工具升级到下一阶段，并保留原有配置与附魔。
+ * 配方图案中恰好包含一个万能工具槽位（任意阶段）以及该阶段所需材料；
+ * 匹配时还要求工具当前阶段等于 {@code from_tier}。
  */
 public class ToolUpgradeRecipe extends NormalCraftingRecipe {
-	// JDT treats the method reference into the legacy generic RecordCodecBuilder factory as unchecked null conversion.
+	// JDT 将指向 legacy 泛型 RecordCodecBuilder 工厂的方法引用视为未检查的空值转换。
 	@SuppressWarnings("null")
 	public static final MapCodec<ToolUpgradeRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Recipe.CommonInfo.MAP_CODEC.forGetter(o -> o.commonInfo),
@@ -43,7 +42,7 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 			ShapedRecipePattern.MAP_CODEC.forGetter(o -> o.pattern),
 			Codec.intRange(0, ToolTier.values().length - 2).fieldOf("from_tier").forGetter(o -> o.fromTier))
 			.apply(i, ToolUpgradeRecipe::new));
-	// JDT treats the method reference into the legacy generic StreamCodec factory as unchecked null conversion.
+	// JDT 将指向 legacy 泛型 StreamCodec 工厂的方法引用视为未检查的空值转换。
 	@SuppressWarnings("null")
 	public static final StreamCodec<RegistryFriendlyByteBuf, ToolUpgradeRecipe> STREAM_CODEC = StreamCodec.composite(
 			Recipe.CommonInfo.STREAM_CODEC, o -> o.commonInfo,
@@ -73,7 +72,7 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 		return PlacementInfo.createFromOptionals(this.pattern.ingredients());
 	}
 
-	// JDT treats Recipe<T>'s type-variable parameter as legacy, so the concrete @NonNull override parameter is flagged.
+	// JDT 将 Recipe<T> 的类型变量参数视为 legacy，因此具体的 @NonNull 重写参数会被标记。
 	@SuppressWarnings("null")
 	@Override
 	public boolean matches(CraftingInput input, Level level) {
@@ -84,7 +83,7 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 		return tool != null && ToolTier.getTier(tool).id() == this.fromTier;
 	}
 
-	// JDT treats Recipe<T>'s type-variable parameter as legacy, so the concrete @NonNull override parameter is flagged.
+	// JDT 将 Recipe<T> 的类型变量参数视为 legacy，因此具体的 @NonNull 重写参数会被标记。
 	@SuppressWarnings("null")
 	@Override
 	public ItemStack assemble(CraftingInput input) {
@@ -108,7 +107,7 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 	}
 
 	@Override
-	// JDT treats ShapedRecipePattern.ingredients()'s Optional<Ingredient> as legacy generic; every entry is non-null.
+	// JDT 将 ShapedRecipePattern.ingredients() 的 Optional<Ingredient> 视为 legacy 泛型；其中每一项均非空。
 	@SuppressWarnings("null")
 	public List<RecipeDisplay> display() {
 		var preview = new ItemStack(LoliTool.UNIVERSAL_TOOL);

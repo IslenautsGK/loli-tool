@@ -17,9 +17,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Universal tool: mines blocks around the targeted block according to its tier, carries Fortune X /
- * Looting X from the conqueror tier, a toggleable Silk Touch from the awakened tier and only ever
- * keeps the enchantments granted by its tier.
+ * 万能工具：按自身阶段挖掘目标方块周围的方块，征服阶段起自带时运 X / 抢夺 X，
+ * 觉醒阶段起可切换精准采集，且始终只保留阶段赋予的附魔。
  */
 public class UniversalToolItem extends Item {
 	public static final int FORTUNE_LEVEL = 10;
@@ -29,7 +28,7 @@ public class UniversalToolItem extends Item {
 		super(properties);
 	}
 
-	/** Silk Touch is simply the vanilla enchantment on the stack, so loot tables handle it natively. */
+	/** 精准采集直接就是物品堆上的原版附魔，因此战利品表会原生处理它。 */
 	public static boolean hasSilkTouch(ItemStack stack) {
 		for (var holder : stack.getEnchantments().keySet()) {
 			if (holder.is(Enchantments.SILK_TOUCH)) {
@@ -39,9 +38,9 @@ public class UniversalToolItem extends Item {
 		return false;
 	}
 
-	// JDT flags DataComponents.ENCHANTMENTS (legacy generic type argument in the Minecraft jar) as unchecked conversion.
+	// JDT 将 DataComponents.ENCHANTMENTS（Minecraft jar 中的 legacy 泛型类型参数）标记为未检查转换。
 	/**
-	 * Enables or disables the Silk Touch enchantment on the stack, keeping its other enchantments.
+	 * 开启或关闭物品堆上的精准采集附魔，保留其他附魔不变。
 	 */
 	@SuppressWarnings("null")
 	public static void setSilkTouch(ItemStack stack, boolean enabled, RegistryAccess registries) {
@@ -52,11 +51,11 @@ public class UniversalToolItem extends Item {
 	}
 
 	/**
-	 * Keeps the enchantment component in sync with the tool's tier every tick: Fortune X / Looting X
-	 * from the conqueror tier, Silk Touch when enabled from the awakened tier, and nothing else, so
-	 * enchantments added through anvils, commands or other mods never stick.
+	 * 每个 tick 让附魔组件与工具阶段保持同步：征服阶段起为时运 X / 抢夺 X，
+	 * 觉醒阶段起开启时为精准采集，除此之外一律不保留，
+	 * 从而防止通过铁砧、命令或其他模组添加的附魔留存。
 	 */
-	// JDT flags DataComponents.ENCHANTMENTS (legacy generic type argument in the Minecraft jar) as unchecked conversion.
+	// JDT 将 DataComponents.ENCHANTMENTS（Minecraft jar 中的 legacy 泛型类型参数）标记为未检查转换。
 	@SuppressWarnings("null")
 	@Override
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
@@ -76,7 +75,7 @@ public class UniversalToolItem extends Item {
 		}
 	}
 
-	// ------------------------------------------------------------------ tool behaviour
+	// ------------------------------------------------------------------ 工具行为
 
 	@Override
 	public float getDestroySpeed(ItemStack stack, BlockState state) {

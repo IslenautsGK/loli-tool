@@ -20,8 +20,8 @@ import seele.loli.item.ToolTier;
 import seele.loli.network.UpdateConfigPayload;
 
 /**
- * In-game configuration screen of the universal tool (opened with G while holding it). Controls
- * that the tool's current tier has not unlocked yet are shown but disabled.
+ * 万能工具的游戏内配置界面（手持工具时按 G 打开）。
+ * 当前工具阶段尚未解锁的控件会显示但处于禁用状态。
  */
 public class ToolConfigScreen extends Screen {
 	private static final int COLUMN_WIDTH = 150;
@@ -44,8 +44,8 @@ public class ToolConfigScreen extends Screen {
 		this.silkTouch = silkTouch;
 	}
 
-	// JDT treats Minecraft's legacy generic type parameters (CycleButton values, Function method reference,
-	// wildcard Builder return) as unknown nullness; every value passed here is non-null.
+	// JDT 将 Minecraft 的 legacy 泛型类型参数（CycleButton 的值、Function 方法引用、
+	// 通配符 Builder 返回值）视为未知空值性；此处传入的每个值均非空。
 	@Override
 	@SuppressWarnings("null")
 	protected void init() {
@@ -59,7 +59,7 @@ public class ToolConfigScreen extends Screen {
 		var leftRow = 0;
 		var rightRow = 0;
 
-		// Left column: mining behaviour.
+		// 左栏：挖掘相关设置。
 		var rangeSlider = new ValueSlider(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
 				0, maxRange, Math.min(this.settings.range(), maxRange),
 				ToolConfigScreen::rangeLabel,
@@ -105,7 +105,7 @@ public class ToolConfigScreen extends Screen {
 		this.gammaSlider.active = blessing && this.settings.nightVision();
 		this.addRenderableWidget(this.gammaSlider);
 
-		// Right column: combat behaviour.
+		// 右栏：战斗相关设置。
 		var rangeKillButton = CycleButton.onOffBuilder(this.settings.rangeKill())
 				.create(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.range_kill"),
 						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withRangeKill(Boolean.TRUE.equals(value))));
@@ -159,7 +159,7 @@ public class ToolConfigScreen extends Screen {
 		this.settings = next;
 		var combat = this.tier.hasCombatAbilities();
 		var blessing = this.tier.hasBlessing();
-		// Copy the nullable slider fields into locals so null analysis keeps the checks across the assignments.
+		// 将可能为 null 的滑块字段复制到局部变量，使空值分析能在赋值过程中保留空值检查。
 		var lengthSlider = this.killLengthSlider;
 		if (lengthSlider != null) {
 			lengthSlider.active = combat && next.rangeKill();
@@ -198,13 +198,13 @@ public class ToolConfigScreen extends Screen {
 		return true;
 	}
 
-	/** Builds the label of a slider from its current value. */
+	/** 根据滑块当前值构建显示文本。 */
 	@FunctionalInterface
 	private interface LabelFactory {
 		Component create(double value);
 	}
 
-	/** Slider mapping its 0..1 position to a [min, max] value and reporting changes. */
+	/** 将 0..1 的位置映射到 [min, max] 区间并上报变化的滑块。 */
 	private static final class ValueSlider extends AbstractSliderButton {
 		private final double min;
 		private final double max;

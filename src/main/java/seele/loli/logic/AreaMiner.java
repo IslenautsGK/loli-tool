@@ -22,17 +22,14 @@ import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * Breaks every block of the configured mining area around the targeted block. The area is anchored
- * at the targeted block and extends into the block, away from the face that was hit (opposite of the
- * clicked face), so blocks behind the targeted block / the player are never touched.
- * Follows the vanilla destruction sequence per block (playerWillDestroy -> removeBlock -> destroy ->
- * playerDestroy) so loot tables, enchantments (Fortune / Silk Touch), block entities, experience
- * and block-specific behaviour all work as usual. All drops are collected, optionally smelted,
- * pre-merged into full stacks and put straight into the player's inventory (overflow spawns at
- * the targeted block's position).
+ * 破坏目标方块周围配置挖掘区域内的所有方块。区域以目标方块为锚点，沿背离所点击面（点击面的相反方向）
+ * 向方块内部延伸，因此绝不会触及目标方块后方或玩家身后的方块。
+ * 每个方块都遵循原版破坏流程（playerWillDestroy -> removeBlock -> destroy -> playerDestroy），
+ * 使战利品表、附魔（时运 / 精准采集）、方块实体、经验及方块特有行为均照常生效。
+ * 所有掉落物会被收集、按需熔炼、预先合并为满堆叠后直接放入玩家背包（装不下的部分生成在目标方块位置）。
  */
 public final class AreaMiner {
-	/** Blocks within this Chebyshev distance from the centre also send break particles/sound. */
+	/** 距中心切比雪夫距离不超过该值的方块也会播放破坏粒子与音效。 */
 	private static final int EFFECT_RADIUS = 2;
 	private static final int DEFAULT_MAX_STACK_SIZE = 64;
 
@@ -40,26 +37,25 @@ public final class AreaMiner {
 	}
 
 	/**
-	 * Returns the blocks one dig will break with the given settings, in iteration order: the
-	 * configured shape anchored at the targeted block and extending into the block, away from the
-	 * hit face, skipping out-of-world positions, air, fluids and (with same-block-only) blocks of
-	 * other types. Shared by the actual mining and the client-side outline preview so the preview
-	 * always matches what will really be mined.
+	 * 按给定设置返回一次挖掘会破坏的方块（按遍历顺序）：以目标方块为锚点、
+	 * 沿背离所点击面的方向延伸的配置形状，并跳过世界边界外、空气、流体，
+	 * 以及开启「仅同类方块」时的其他类型方块。
+	 * 实际挖掘与客户端轮廓预览共用此方法，确保预览始终与实际挖掘结果一致。
 	 */
-	// JDT treats BlockPos.betweenClosed's Iterable<BlockPos> element as legacy (unknown nullness).
+	// JDT 将 BlockPos.betweenClosed 的 Iterable<BlockPos> 元素视为 legacy（未知空值性）。
 	@SuppressWarnings("null")
 	public static List<@NonNull BlockPos> findBlocks(Level level, BlockPos center, ToolSettings settings, Direction hitFace) {
 		var radius = settings.range();
 		var shape = settings.shape();
-		// Extend into the block, away from the face that was clicked (e.g. hitting the north face -> go south).
+		// 沿背离所点击面的方向向方块内部延伸（例如击中北面 -> 向南延伸）。
 		var forward = hitFace.getOpposite();
 		var dx = forward.getStepX();
 		var dy = forward.getStepY();
 		var dz = forward.getStepZ();
-		// PLANE only mines the single layer at the targeted block; CUBE and SPHERE extend 2*radius into the block.
+		// PLANE 只挖掘目标方块所在的单层；CUBE 与 SPHERE 向方块内部延伸 2*radius。
 		var forwardExtent = shape == MiningShape.PLANE ? 0 : 2 * radius;
 
-		// Bounding box of the mining area: 0..forwardExtent along the hit direction, +/-radius sideways/vertically.
+		// 挖掘区域的包围盒：沿挖掘方向 0..forwardExtent，横向与纵向 ±radius。
 		int minX;
 		int maxX;
 		int minY;
@@ -88,7 +84,7 @@ public final class AreaMiner {
 			minZ = center.getZ() + Math.min(0, dz * forwardExtent);
 			maxZ = center.getZ() + Math.max(0, dz * forwardExtent);
 		}
-		// SPHERE: sphere of radius r centred r blocks inside the hit face (inscribed in the cube).
+		// SPHERE：半径为 r 的球体，球心位于距所点击面向内 r 格处（内接于立方体）。
 		var sphereX = center.getX() + dx * radius;
 		var sphereY = center.getY() + dy * radius;
 		var sphereZ = center.getZ() + dz * radius;
@@ -115,7 +111,7 @@ public final class AreaMiner {
 			if (settings.sameBlockOnly() && state.getBlock() != targetBlock) {
 				continue;
 			}
-			// betweenClosed reuses one mutable cursor, so keep an immutable copy.
+			// betweenClosed 复用同一个可变游标，因此保存不可变副本。
 			blocks.add(pos.immutable());
 		}
 		return blocks;
@@ -149,12 +145,12 @@ public final class AreaMiner {
 		} finally {
 			DropCollector.end();
 		}
-		// Silk Touch keeps blocks as-is, so auto smelting only applies while Silk Touch is off.
+		// 精准采集保留方块原样，因此仅在精准采集关闭时执行自动熔炼。
 		var finalDrops = settings.autoSmelt() && !UniversalToolItem.hasSilkTouch(tool) ? smeltDrops(level, drops) : drops;
 		giveDrops(player, level, center, finalDrops);
 	}
 
-	/** Replaces every drop that has a smelting recipe with its smelted result (input count preserved). */
+	/** 将每件具有熔炼配方的掉落物替换为其熔炼产物（保留输入数量）。 */
 	private static List<@NonNull ItemStack> smeltDrops(ServerLevel level, List<@NonNull ItemStack> drops) {
 		var smelted = new ArrayList<@NonNull ItemStack>(drops.size());
 		for (var drop : drops) {
@@ -166,8 +162,8 @@ public final class AreaMiner {
 	}
 
 	/**
-	 * Pre-merges identical drops into full stacks, puts them straight into the player's inventory
-	 * and spawns whatever does not fit at the mined block's position.
+	 * 将相同掉落物预先合并为满堆叠，直接放入玩家背包，
+	 * 装不下的部分则生成在被挖掘方块的位置。
 	 */
 	private static void giveDrops(ServerPlayer player, ServerLevel level, BlockPos pos, List<@NonNull ItemStack> drops) {
 		var merged = mergeDrops(drops);
@@ -177,7 +173,7 @@ public final class AreaMiner {
 		var random = level.getRandom();
 		var halfHeight = EntityTypes.ITEM.getHeight() / 2.0;
 		for (var stack : merged) {
-			// Inventory.add shrinks the stack in place, leaving only the part that did not fit.
+			// Inventory.add 会就地缩减堆叠，只留下装不下的部分。
 			player.addItem(stack);
 			if (stack.isEmpty()) {
 				continue;
@@ -191,7 +187,7 @@ public final class AreaMiner {
 		}
 	}
 
-	/** Merges identical drops into full stacks (respecting each item's max stack size). */
+	/** 将相同掉落物合并为满堆叠（遵循每种物品的最大堆叠数）。 */
 	private static List<@NonNull ItemStack> mergeDrops(List<@NonNull ItemStack> drops) {
 		var merged = new ArrayList<@NonNull ItemStack>();
 		for (var drop : drops) {

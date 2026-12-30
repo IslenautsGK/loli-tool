@@ -8,17 +8,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import seele.loli.item.ToolTier;
 
-/** Shared one-hit kill pipeline of the universal tool. */
+/** 万能工具共用的一击必杀流程。 */
 public final class Combat {
 	private Combat() {
 	}
 
 	/**
-	 * Kills a living entity through the vanilla damage -> death pipeline (loot table, experience,
-	 * death message, advancements, death animation...). Damage-immune / damage-capped mobs are
-	 * finished with a player-attributed genericKill that still runs the normal death routine.
-	 * With mob auto smelt enabled, every item drop of the dying entity that has a furnace recipe is
-	 * replaced by its smelted result (e.g. raw meat becomes cooked meat).
+	 * 通过原版「伤害 → 死亡」流程击杀生物（战利品表、经验、死亡消息、进度、死亡动画等均正常触发）。
+	 * 对免疫伤害或有伤害上限的生物，会补一次归属玩家的 genericKill，仍走正常死亡流程。
+	 * 开启击杀自动熔炼时，死亡生物掉落的每件具有熔炉配方的物品都会被替换为熔炼产物
+	 * （例如生肉变为熟肉）。
 	 */
 	public static void kill(ServerPlayer player, ServerLevel level, LivingEntity target, ItemStack tool) {
 		if (!target.isAlive()) {

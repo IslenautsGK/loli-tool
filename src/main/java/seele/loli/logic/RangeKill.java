@@ -11,17 +11,16 @@ import org.jspecify.annotations.Nullable;
 import seele.loli.item.ToolTier;
 
 /**
- * Kills every living entity inside a cone in front of the player's view. The cone starts at the
- * player's eyes, has the configured length in blocks and reaches the configured width (radius)
- * at its far end.
+ * 击杀玩家视野前方锥形范围内的所有生物。锥形从玩家眼睛位置出发，
+ * 长度为配置值（单位：格），并在最远端达到配置的宽度（半径）。
  */
 public final class RangeKill {
 	private RangeKill() {
 	}
 
 	/**
-	 * Kills all living entities in the cone, skipping {@code exclude} (usually the directly attacked
-	 * entity, which was already killed). Does nothing when range kill is disabled.
+	 * 击杀锥形范围内的所有生物，跳过 {@code exclude}（通常是已被直接击杀的目标实体）。
+	 * 范围击杀未开启时不执行任何操作。
 	 */
 	public static void killInCone(ServerPlayer player, ServerLevel level, ItemStack tool, @Nullable Entity exclude) {
 		var settings = ToolTier.effective(tool);
@@ -51,7 +50,7 @@ public final class RangeKill {
 			return false;
 		}
 		var perpendicularSqr = offset.lengthSqr() - along * along;
-		// The cone radius grows linearly from 0 at the eyes to "width" at the far end.
+		// 锥形半径从眼睛处的 0 线性增长到最远端的 width。
 		var allowed = width * (along / length) + entity.getBbWidth() * 0.5;
 		return perpendicularSqr <= allowed * allowed;
 	}

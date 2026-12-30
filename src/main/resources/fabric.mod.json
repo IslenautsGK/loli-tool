@@ -3,7 +3,7 @@
 	"id": "loli-tool",
 	"version": "${version}",
 	"name": "Loli Tool",
-	"description": "Adds the Universal Tool: mines every block in an adjustable area, drops everything at your feet and one-shots mobs through the normal death flow.",
+	"description": "添加万能工具：可在可调范围内挖掘任意方块、将掉落物直接收入背包，并通过正常死亡流程一击必杀生物。",
 	"authors": [
 		"Me!"
 	],

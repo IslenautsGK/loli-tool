@@ -7,9 +7,9 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Collects block drops produced during one area-mining operation instead of spawning an
- * ItemEntity per drop, so AreaMiner can pre-merge them and spawn only a few merged stacks
- * at the mined block's position. The sink list is owned by the caller of {@link #begin(List)}.
+ * 收集一次范围挖掘过程中产生的方块掉落物，而不是为每份掉落物各生成一个 ItemEntity，
+ * 以便 AreaMiner 预先合并后只在被挖掘方块的位置生成少量合并后的堆叠。
+ * 收集目标列表由 {@link #begin(List)} 的调用方持有。
  */
 public final class DropCollector {
 	private static final ThreadLocal<@Nullable List<@NonNull ItemStack>> COLLECTED = new ThreadLocal<>();

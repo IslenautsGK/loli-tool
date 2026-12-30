@@ -7,7 +7,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 
-/** Converts item stacks into their furnace recipe result when one exists. */
+/** 当物品堆存在熔炉配方时，将其转换为对应的熔炼产物。 */
 public final class AutoSmelt {
 	private static final RecipeManager.CachedCheck<SingleRecipeInput, SmeltingRecipe> SMELTING =
 			RecipeManager.createCheck(RecipeType.SMELTING);
@@ -16,8 +16,7 @@ public final class AutoSmelt {
 	}
 
 	/**
-	 * Returns the smelted result of the stack (input count preserved), or the original stack when it
-	 * has no smelting recipe or the recipe produces nothing.
+	 * 返回物品堆的熔炼产物（保留输入数量）；若无熔炼配方或配方产物为空，则返回原物品堆。
 	 */
 	public static ItemStack smelt(ServerLevel level, ItemStack stack) {
 		if (stack.isEmpty()) {

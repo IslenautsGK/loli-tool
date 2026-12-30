@@ -11,7 +11,7 @@ import seele.loli.item.ToolSettings;
 import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
-/** Shows the tool's tier and current configuration in two lines above the hotbar while holding it. */
+/** 手持工具时，在快捷栏上方用两行显示工具阶段与当前配置。 */
 public class ToolHudElement implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {

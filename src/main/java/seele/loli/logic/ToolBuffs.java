@@ -13,20 +13,19 @@ import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * Passive effects granted while a player carries the universal tool anywhere in the inventory
- * (main inventory, hotbar or offhand): immunity to all damage and death, no hunger drain,
- * and creative-style flight.
+ * 玩家在背包任意位置（主背包、快捷栏或副手）携带万能工具时获得的被动效果：
+ * 免疫一切伤害与死亡、不消耗饥饿值，以及创造模式式的飞行。
  */
 public final class ToolBuffs {
 	private static final int MAX_FOOD = 20;
 	private static final float MIN_SATURATION = 5.0F;
-	/** Players whose flight ability was granted by this mod (so we never revoke creative/other flight). */
+	/** 由本模组授予飞行能力的玩家（以免误收回创造模式或其他来源的飞行）。 */
 	private static final Set<UUID> FLIGHT_GRANTED = new HashSet<>();
 
 	private ToolBuffs() {
 	}
 
-	/** Returns the carried ascended (T3) universal tool, or null when the player has none. */
+	/** 返回玩家携带的神化（T3）万能工具；没有则返回 null。 */
 	public static @Nullable ItemStack findCarriedTool(Player player) {
 		var inventory = player.getInventory();
 		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -42,7 +41,7 @@ public final class ToolBuffs {
 		return findCarriedTool(player) != null;
 	}
 
-	/** ServerLivingEntityEvents.ALLOW_DAMAGE: carriers take no damage at all (attacks, void, /kill, ...). */
+	/** ServerLivingEntityEvents.ALLOW_DAMAGE：携带者不受任何伤害（攻击、虚空、/kill 等）。 */
 	public static boolean allowDamage(LivingEntity entity) {
 		return !(entity instanceof Player player && isCarried(player));
 	}

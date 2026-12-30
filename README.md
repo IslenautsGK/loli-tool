@@ -1,88 +1,88 @@
 # Loli Tool
 
-Fabric mod for Minecraft 26.4.1 that adds the **Universal Tool** (万能工具).
+面向 Minecraft 26.4.1 的 Fabric 模组，添加 **万能工具**（Universal Tool）。
 
-## Features
+## 功能
 
-- **Tiered progression** — the tool starts as a broken tool and is upgraded at a crafting table through four tiers; every tier unlocks more abilities (see *Tiers & crafting* below). Configuration is kept across upgrades.
-- **Mines every block** — instantly breaks any block, including normally unbreakable ones (bedrock, barriers, command blocks, ...). Fluids (water / lava) are left untouched. From the Awakened tier, the mining area grows.
-- **Adjustable mining area** (Awakened+) — breaks the targeted block plus a (2r+1)³ area (1×1 up to 9×9 at Awakened, up to 17×17 at Conqueror) that starts at the targeted block and extends into the block, away from the face you hit, so blocks behind the targeted block are never touched. The configuration screen (opened with `G`) offers three shapes: **Cube** (full cube), **Sphere** (sphere inscribed in the cube) and **Plane** (single layer perpendicular to the hit face). A wireframe outline traces the outer edges of the overall shape formed by every block that one dig will actually break, using the same block list as the mining logic (shape and same-block-only filtering included).
-- **Same-block-only mode** (Awakened+) — optionally only mines blocks of the same type as the targeted block inside the area (e.g. target diamond ore to mine only diamond ore).
-- **Auto Smelt** (Awakened+) — block drops that have a furnace recipe are converted to their smelted result (disabled while Silk Touch is on). **Mob Auto Smelt** (Conqueror+) is a separate toggle that does the same for mob drops (e.g. raw meat becomes cooked meat).
-- **Drops go straight into the inventory** — all drops from one mining action are collected, optionally smelted, merged into full stacks and added to the player's inventory; whatever does not fit spawns at the mined block's position.
-- **Fortune X + Looting X, toggleable Silk Touch** — Fortune X / Looting X are granted from the Conqueror tier; Silk Touch can be switched in the configuration screen from the Awakened tier.
-- **One-hit mob kills + range kill** (Conqueror+) — attacking a mob kills it instantly through the normal damage → death pipeline (loot table, experience, death message, advancements, death animation). Damage-immune mobs still die through the normal death routine. With **Range Kill** enabled, left-clicking air or attacking an entity also kills every living entity in a cone in front of the player's view; the cone length and width (end radius) are configurable.
-- **Night Vision** (Ascended) — a toggle with a brightness slider (gamma 0.5–15.0, default 15.0) that brightens the lightmap while the tool is carried, without touching the vanilla gamma option.
-- **Blessing while carried** (Ascended) — carrying the tool anywhere in the inventory (hotbar, main inventory or offhand) makes the player immune to all damage and death (attacks, fall, void, `/kill`, ...), keeps hunger and saturation full, and grants creative-style flight (double-tap jump). Losing the tool revokes the granted flight.
-- **Configuration screen** — press `G` while holding the tool to toggle Silk Touch, adjust mining range and shape, Auto Smelt, Mob Auto Smelt, same-block-only, Range Kill (with length/width sliders) and Night Vision (with gamma slider). Controls not yet unlocked by the tool's tier are disabled. All settings are stored on the item stack.
-- **No player enchanting** — the tool cannot be enchanted at an enchanting table or anvil; the only enchantments it can ever carry are the ones granted by its tier (Fortune X / Looting X from Conqueror, Silk Touch when enabled from Awakened). Any other enchantments added by commands or other mods are stripped.
-- **Creative tab** — all four tiers appear in the *Tools & Utilities* and *Combat* creative tabs.
+- **阶段递进** —— 工具最初为残损状态，在工作台经由四个阶段升级；每个阶段解锁更多能力（见下方 *阶段与合成*）。升级时会保留已有配置。
+- **挖掘任意方块** —— 瞬间破坏任何方块，包括通常无法破坏的方块（基岩、屏障、命令方块等）。流体（水 / 岩浆）不受影响。从觉醒阶段起，挖掘范围会扩大。
+- **可调挖掘范围**（觉醒+）—— 破坏目标方块以及一个 (2r+1)³ 区域（觉醒阶段为 1×1 至 9×9，征服阶段最大 17×17）；该区域以目标方块为起点，沿背离所点击面的方向向方块内部延伸，因此绝不会触及目标方块背后的方块。配置界面（按 `G` 打开）提供三种形状：**立方体**（完整立方体）、**球体**（内接于立方体的球体）和**平面**（垂直于所点击面的单层）。线框轮廓会勾勒出一次挖掘实际会破坏的所有方块所组成整体的外边缘，使用与挖掘逻辑完全相同的方块列表（包含形状与「仅同类方块」过滤）。
+- **仅同类方块模式**（觉醒+）—— 可选只挖掘区域内与目标方块同类型的方块（例如瞄准钻石矿石，就只挖钻石矿石）。
+- **自动熔炼**（觉醒+）—— 具有熔炉配方的方块掉落物会被替换为熔炼产物（开启精准采集时禁用）。**击杀自动熔炼**（征服+）是独立开关，对生物掉落物做同样处理（例如生肉变为熟肉）。
+- **掉落物直接进入背包** —— 一次挖掘产生的所有掉落物会被收集、按需熔炼、预先合并为满堆叠后直接加入玩家背包；装不下的部分则生成在被挖掘方块的位置。
+- **时运 X + 抢夺 X、可切换精准采集** —— 从征服阶段起获得时运 X / 抢夺 X；从觉醒阶段起可在配置界面切换精准采集。
+- **一击必杀生物 + 范围击杀**（征服+）—— 攻击生物时经由原版「伤害 → 死亡」流程瞬间将其击杀（战利品表、经验、死亡消息、进度、死亡动画均正常触发）。免疫伤害的生物也会通过正常死亡流程死亡。开启**范围击杀**后，左键点击空气或攻击实体还会击杀玩家视野前方锥形范围内的所有生物；锥形长度与宽度（末端半径）可调。
+- **夜视**（神化）—— 带亮度滑块的开关（gamma 0.5–15.0，默认 15.0），携带工具时提升光照贴图亮度，不改动原版 gamma 选项。
+- **携带祝福**（神化）—— 只要背包中任意位置（快捷栏、主背包或副手）携带该工具，玩家便免疫一切伤害与死亡（攻击、摔落、虚空、`/kill` 等），保持饥饿值与饱和度满值，并获得创造模式式的飞行（连按两次跳跃）。失去工具后收回飞行能力。
+- **配置界面** —— 手持工具时按 `G` 打开，可切换精准采集、调节挖掘范围与形状、自动熔炼、击杀自动熔炼、仅同类方块、范围击杀（含长度/宽度滑块）和夜视（含亮度滑块）。工具阶段尚未解锁的控件为禁用状态。所有设置存储在物品堆上。
+- **禁止玩家附魔** —— 该工具无法在附魔台或铁砧上附魔；它所能拥有的附魔仅限于阶段赋予的附魔（征服阶段起为时运 X / 抢夺 X，觉醒阶段起开启时为精准采集）。通过命令或其他模组添加的其他附魔会被清除。
+- **创造模式物品栏** —— 四个阶段均出现在*工具与实用物品*和*战斗*创造标签页中。
 
-## Tiers & crafting
+## 阶段与合成
 
-**T0 — Broken Universal Tool** (crafting table, shaped)
-
-```
-      Diamond Block
-Gold Block  Nether Star  Gold Block
-      Diamond Block
-```
-
-Single-block instant mining of any block, infinite durability; no enchantments, no passive effects, no configuration.
-
-**T1 — Awakened** (place the T0 tool in the centre; shaped)
+**T0 —— 残损万能工具**（工作台，有序合成）
 
 ```
-Nether Star  Diamond Block  Nether Star
-Diamond Block  T0 Tool  Diamond Block
-Nether Star  Diamond Block  Nether Star
+      钻石块
+金块  下界之星  金块
+      钻石块
 ```
 
-Unlocks: range mining 3×3–9×9, shapes, same-block-only, Auto Smelt, Silk Touch toggle.
+单方块瞬间挖掘任意方块、无限耐久；无附魔、无被动效果、无配置。
 
-**T2 — Conqueror** (place the T1 tool in the centre; shaped)
-
-```
-Nether Star  Wither Skeleton Skull  Nether Star
-Netherite Block  T1 Tool  Netherite Block
-Nether Star  Wither Skeleton Skull  Nether Star
-```
-
-Unlocks: Fortune X / Looting X, one-hit kills, Range Kill, Mob Auto Smelt, range up to 17×17.
-
-**T3 — Ascended** (place the T2 tool in the centre; shaped)
+**T1 —— 觉醒**（将 T0 工具置于中央；有序合成）
 
 ```
-Nether Star  Dragon Egg  Nether Star
-Netherite Block  T2 Tool  Netherite Block
-Nether Star  Elytra  Nether Star
+下界之星  钻石块  下界之星
+钻石块    T0 工具  钻石块
+下界之星  钻石块  下界之星
 ```
 
-Unlocks: Blessing (damage immunity, no hunger drain, flight) and Night Vision.
+解锁：范围挖掘 3×3–9×9、挖掘形状、仅同类方块、自动熔炼、精准采集开关。
 
-## Controls
+**T2 —— 征服**（将 T1 工具置于中央；有序合成）
 
-| Action | Key |
+```
+下界之星  凋灵骷髅头颅  下界之星
+下界合金块  T1 工具  下界合金块
+下界之星  凋灵骷髅头颅  下界之星
+```
+
+解锁：时运 X / 抢夺 X、一击必杀、范围击杀、击杀自动熔炼、范围最大 17×17。
+
+**T3 —— 神化**（将 T2 工具置于中央；有序合成）
+
+```
+下界之星  龙蛋  下界之星
+下界合金块  T2 工具  下界合金块
+下界之星  鞘翅  下界之星
+```
+
+解锁：祝福（免疫伤害、不掉饥饿值、飞行）与夜视。
+
+## 操作
+
+| 操作 | 按键 |
 | --- | --- |
-| Open configuration screen | `G` (rebindable in Controls → Loli Tool) |
-| Adjust mining range | Hold `Shift` + mouse wheel (while holding the tool, Awakened+) |
-| Range kill | Left-click air or attack an entity (while Range Kill is enabled, Conqueror+) |
+| 打开配置界面 | `G`（可在「控制 → 万能工具」中重新绑定） |
+| 调节挖掘范围 | 按住 `Shift` + 鼠标滚轮（手持工具，觉醒+） |
+| 范围击杀 | 左键点击空气或攻击实体（开启范围击杀，征服+） |
 
-Two status lines above the hotbar show the tier and full configuration (range, shape, Silk Touch, Auto Smelt, Mob Auto Smelt, same-block-only, Range Kill, Night Vision) while the tool is held.
+手持工具时，快捷栏上方会显示两行状态信息，包含当前阶段及完整配置（范围、形状、精准采集、自动熔炼、击杀自动熔炼、仅同类方块、范围击杀、夜视）。
 
-## Build
+## 构建
 
-Requires Java 25 (set `JAVA_HOME` to a JDK 25 installation).
+需要 Java 25（请将 `JAVA_HOME` 指向 JDK 25 安装目录）。
 
 ```
 ./gradlew build
 ```
 
-The build enables `-Xlint:all` with `-Xmaxwarns 1000` so all javac lint warnings are reported.
-Nullability annotations (`@NullMarked` packages + `@Nullable`) follow the IDE's JSpecify analysis.
+构建启用 `-Xlint:all` 与 `-Xmaxwarns 1000`，以报告所有 javac lint 警告。
+可空性标注（`@NullMarked` 包 + `@Nullable`）遵循 IDE 的 JSpecify 分析。
 
-The mod jar is written to `build/libs/loli-tool-1.0.0.jar`.
+模组 jar 输出至 `build/libs/loli-tool-1.0.0.jar`。
 
-## License
+## 许可证
 
 CC0-1.0

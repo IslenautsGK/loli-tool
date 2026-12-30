@@ -37,7 +37,7 @@ public class LoliToolClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		// Shift + mouse wheel while holding the tool: adjust mining radius instead of switching slots.
+		// 手持工具时按住 Shift + 鼠标滚轮：调节挖掘半径，而非切换快捷栏槽位。
 		ClientHotbarScrollEvents.ALLOW.register((var inventory, var _, var _, var _, var yOffset) -> {
 			var client = Minecraft.getInstance();
 			if (client.player == null || yOffset == 0.0D) {
@@ -56,7 +56,7 @@ public class LoliToolClient implements ClientModInitializer {
 			return false;
 		});
 
-		// Open the configuration screen with a key press while holding the tool.
+		// 手持工具时按键打开配置界面。
 		ClientTickEvents.END_CLIENT_TICK.register((var client) -> {
 			while (OPEN_CONFIG.consumeClick()) {
 				var player = client.player;
@@ -66,11 +66,11 @@ public class LoliToolClient implements ClientModInitializer {
 					client.gui.setScreen(new ToolConfigScreen(ToolTier.getTier(stack), ToolTier.effective(stack), UniversalToolItem.hasSilkTouch(stack)));
 				}
 			}
-			// Apply the night vision gamma of any carried tool to the lightmap.
+			// 将携带工具的夜视 gamma 亮度应用到光照贴图。
 			NightVision.set(findNightVisionGamma(client.player));
 		});
 
-		// Tooltip: full configuration summary + hints with the actually bound keys.
+		// 物品提示：完整配置摘要 + 显示实际绑定按键的操作提示。
 		ItemTooltipCallback.EVENT.register((var stack, var _, var _, var lines) -> {
 			if (stack.getItem() instanceof UniversalToolItem) {
 				var tier = ToolTier.getTier(stack);
@@ -113,10 +113,10 @@ public class LoliToolClient implements ClientModInitializer {
 			}
 		});
 
-		// Detailed status lines above the hotbar while holding the tool.
+		// 手持工具时，在快捷栏上方显示详细状态行。
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LoliTool.id("tool_hud"), new ToolHudElement());
 
-		// Wireframe box around the area that will be mined when looking at a block with the tool.
+		// 手持工具瞄准方块时，为将要挖掘的区域绘制线框轮廓。
 		LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((var context, var outlineState) -> {
 			var client = Minecraft.getInstance();
 			var player = client.player;
@@ -145,7 +145,7 @@ public class LoliToolClient implements ClientModInitializer {
 		return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
 	}
 
-	/** Highest night vision gamma among the carried universal tools, or 0 when none has it enabled. */
+	/** 携带的万能工具中最高的夜视 gamma 亮度；均未开启时为 0。 */
 	private static float findNightVisionGamma(@Nullable LocalPlayer player) {
 		if (player == null) {
 			return 0.0F;

@@ -5,8 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * Per-stack configuration of the universal tool, stored in the stack's CUSTOM_DATA component so
- * it travels with the item and syncs to the client automatically.
+ * 万能工具的单个物品堆配置，保存在物品堆的 CUSTOM_DATA 组件中，
+ * 因此会随物品一同流转并自动同步到客户端。
  */
 public record ToolSettings(
 		int range,
@@ -46,7 +46,7 @@ public record ToolSettings(
 	private static final String TAG_NIGHT_VISION = "loli_tool_night_vision";
 	private static final String TAG_GAMMA = "loli_tool_gamma";
 
-	/** Side length (2 * range + 1) of the mining area. */
+	/** 挖掘区域的边长（2 * range + 1）。 */
 	public int side() {
 		return range * 2 + 1;
 	}
@@ -105,7 +105,7 @@ public record ToolSettings(
 		return new ToolSettings(range, shape, autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, value).clamped();
 	}
 
-	/** Reads the settings stored on the stack, falling back to defaults for missing tags. */
+	/** 读取物品堆上保存的配置，缺失的标签回退到默认值。 */
 	public static ToolSettings get(ItemStack stack) {
 		var data = stack.get(DataComponents.CUSTOM_DATA);
 		if (data == null) {
@@ -125,7 +125,7 @@ public record ToolSettings(
 				tag.getFloatOr(TAG_GAMMA, DEFAULT_GAMMA)).clamped();
 	}
 
-	/** Writes the clamped settings to the stack's CUSTOM_DATA component. */
+	/** 将限幅后的配置写入物品堆的 CUSTOM_DATA 组件。 */
 	public static void set(ItemStack stack, ToolSettings settings) {
 		var clamped = settings.clamped();
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {

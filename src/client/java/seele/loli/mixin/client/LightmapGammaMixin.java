@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import seele.loli.client.NightVision;
 
 /**
- * Raises the lightmap brightness to the configured gamma value while the universal tool's night
- * vision is enabled, equivalent to setting the vanilla gamma option to that value (e.g. 15).
+ * 万能工具的夜视开启时，将光照贴图亮度提升到配置的 gamma 值，
+ * 效果等同于把原版 gamma 选项设为该值（例如 15）。
  */
 @Mixin(LightmapRenderStateExtractor.class)
 public abstract class LightmapGammaMixin {

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import seele.loli.logic.ToolBuffs;
 
-/** Applies the universal tool's passive effects (no hunger drain, flight) once per player tick. */
+/** 在每个玩家 tick 中应用万能工具的被动效果（不掉饥饿值、飞行）。 */
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerTickMixin {
 	@Inject(method = "tick", at = @At("TAIL"))

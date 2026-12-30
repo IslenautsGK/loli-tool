@@ -13,8 +13,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import seele.loli.logic.DropCollector;
 
 /**
- * While the universal tool is mining, block drops that vanilla would spawn as ItemEntities are
- * collected instead, so AreaMiner can pre-merge them and spawn the merged stacks at the mined block.
+ * 万能工具挖掘期间，拦截原版本应生成 ItemEntity 的方块掉落物并改为收集，
+ * 以便 AreaMiner 预先合并后在被挖掘方块处生成合并后的堆叠。
  */
 @Mixin(Block.class)
 public abstract class BlockDropCollectMixin {

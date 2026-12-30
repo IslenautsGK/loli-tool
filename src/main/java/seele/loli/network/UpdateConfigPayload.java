@@ -8,7 +8,7 @@ import seele.loli.LoliTool;
 import seele.loli.item.MiningShape;
 import seele.loli.item.ToolSettings;
 
-/** Client -> server: replace the whole configuration of the held universal tool. */
+/** 客户端 -> 服务端：整体替换手中万能工具的配置。 */
 public record UpdateConfigPayload(
 		int range,
 		int shape,

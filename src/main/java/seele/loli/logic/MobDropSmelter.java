@@ -5,8 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * While active on the current thread (during a universal tool kill with mob auto smelt enabled),
- * item stacks spawned by the dying entity are replaced with their smelted result.
+ * 在当前线程处于激活状态时（即使用万能工具开启击杀自动熔炼击杀生物期间），
+ * 死亡生物掉落的物品堆会被替换为其熔炼产物。
  */
 public final class MobDropSmelter {
 	private static final ThreadLocal<@Nullable ServerLevel> ACTIVE = new ThreadLocal<>();
@@ -22,7 +22,7 @@ public final class MobDropSmelter {
 		ACTIVE.remove();
 	}
 
-	/** Smelts the stack when a kill is in progress with mob auto smelt enabled, otherwise returns it as-is. */
+	/** 在开启击杀自动熔炼的击杀过程中熔炼该物品堆，否则原样返回。 */
 	public static ItemStack smeltIfActive(ItemStack stack) {
 		var level = ACTIVE.get();
 		if (level == null) {

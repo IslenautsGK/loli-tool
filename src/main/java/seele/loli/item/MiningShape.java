@@ -5,15 +5,15 @@ import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
 /**
- * Shape of the area mined by one dig. Every shape is anchored at the targeted block and extends
- * into the block, away from the hit face, so nothing behind the target is ever touched.
+ * 一次挖掘所覆盖区域的形状。所有形状均以目标方块为锚点，沿背离所点击面的方向向方块内部延伸，
+ * 因此绝不会触及目标方块背后的方块。
  */
 public enum MiningShape {
-	/** (2r+1) x (2r+1) x (2r+1) cube: 0..2r along the hit direction, +/-r sideways and vertically. */
+	/** (2r+1) × (2r+1) × (2r+1) 立方体：沿挖掘方向 0..2r，横向与纵向 ±r。 */
 	CUBE,
-	/** Sphere of radius r centred r blocks inside the hit face (inscribed in the cube). */
+	/** 半径为 r 的球体，球心位于距所点击面向内 r 格处（内接于立方体）。 */
 	SPHERE,
-	/** Single (2r+1) x (2r+1) layer at the targeted block, perpendicular to the hit face. */
+	/** 目标方块处垂直于所点击面的单层，尺寸为 (2r+1) × (2r+1)。 */
 	PLANE;
 
 	public static MiningShape byId(int id) {

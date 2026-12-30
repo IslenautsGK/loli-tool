@@ -7,15 +7,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
-/** Progression tier of the universal tool; each tier unlocks more abilities. */
+/** 万能工具的递进阶段；每个阶段解锁更多能力。 */
 public enum ToolTier {
-	/** T0: single-block instant mining only, no enchantments, no passive effects. */
+	/** T0：仅支持单方块瞬间挖掘，无附魔、无被动效果。 */
 	BROKEN(0, 0),
-	/** T1: range mining (up to 9×9), shapes, same-block-only, auto smelt and Silk Touch toggle. */
+	/** T1：范围挖掘（最大 9×9）、挖掘形状、仅同类方块、自动熔炼与精准采集开关。 */
 	AWAKENED(1, 4),
-	/** T2: Fortune X / Looting X, one-hit kills, range kill, mob auto smelt and range up to 17×17. */
+	/** T2：时运 X / 抢夺 X、一击必杀、范围击杀、击杀自动熔炼与最大 17×17 范围。 */
 	CONQUEROR(2, ToolSettings.MAX_RANGE),
-	/** T3: blessing (damage immunity, no hunger drain, flight) and night vision. */
+	/** T3：祝福（免疫伤害、不掉饥饿值、飞行）与夜视。 */
 	ASCENDED(3, ToolSettings.MAX_RANGE);
 
 	private static final String TAG_TIER = "loli_tool_tier";
@@ -32,22 +32,22 @@ public enum ToolTier {
 		return id;
 	}
 
-	/** Maximum mining radius this tier allows (side length is 2 * maxRange + 1). */
+	/** 该阶段允许的最大挖掘半径（边长为 2 * maxRange + 1）。 */
 	public int maxRange() {
 		return maxRange;
 	}
 
-	/** T1+ unlock range mining, shapes, same-block-only, auto smelt and the Silk Touch toggle. */
+	/** T1 起解锁范围挖掘、挖掘形状、仅同类方块、自动熔炼与精准采集开关。 */
 	public boolean canConfigureMining() {
 		return this != BROKEN;
 	}
 
-	/** T2+ unlock Fortune X / Looting X, one-hit kills, range kill and mob auto smelt. */
+	/** T2 起解锁时运 X / 抢夺 X、一击必杀、范围击杀与击杀自动熔炼。 */
 	public boolean hasCombatAbilities() {
 		return this == CONQUEROR || this == ASCENDED;
 	}
 
-	/** T3 unlocks the blessing (damage immunity, no hunger drain, flight) and night vision. */
+	/** T3 解锁祝福（免疫伤害、不掉饥饿值、飞行）与夜视。 */
 	public boolean hasBlessing() {
 		return this == ASCENDED;
 	}
@@ -61,7 +61,7 @@ public enum ToolTier {
 		return values[Math.clamp(id, 0, values.length - 1)];
 	}
 
-	/** Reads the tier stored on the stack; stacks without a tier tag are treated as broken (T0). */
+	/** 读取物品堆上保存的阶段；没有阶段标签的物品堆视为残损（T0）。 */
 	public static ToolTier getTier(ItemStack stack) {
 		var data = stack.get(DataComponents.CUSTOM_DATA);
 		if (data == null) {
@@ -74,7 +74,7 @@ public enum ToolTier {
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(TAG_TIER, tier.id));
 	}
 
-	/** Clamps the settings to what this tier allows: locked features are forced off / reset. */
+	/** 将配置限幅到该阶段允许的范围：未解锁的功能会被强制关闭 / 重置。 */
 	public ToolSettings sanitize(ToolSettings settings) {
 		if (this == BROKEN) {
 			return ToolSettings.DEFAULT.withRange(0);
@@ -94,7 +94,7 @@ public enum ToolTier {
 				blessing ? settings.gamma() : ToolSettings.DEFAULT_GAMMA).clamped();
 	}
 
-	/** The effective (tier-clamped) settings of the stack, used by every gameplay and UI path. */
+	/** 物品堆的实际生效配置（已按阶段限幅），供所有玩法与界面路径使用。 */
 	public static ToolSettings effective(ItemStack stack) {
 		return getTier(stack).sanitize(ToolSettings.get(stack));
 	}

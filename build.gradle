@@ -18,17 +18,17 @@ loom {
 }
 
 dependencies {
-	// To change the versions see the gradle.properties file
+	// 修改版本请见 gradle.properties 文件
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	// Fabric API. This is technically optional, but you probably want it anyway.
+	// Fabric API。技术上可选，但通常都会需要。
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
-// The VS Code Java (Buildship) classpath references every source set's resource output dir.
-// When src/client/resources is empty, processClientResources is NO-SOURCE and never creates
-// build/resources/client, which makes the IDE report a missing library and refuse to build.
+// VS Code Java（Buildship）的类路径会引用每个源集的资源输出目录。
+// 当 src/client/resources 为空时，processClientResources 会因 NO-SOURCE 而不创建
+// build/resources/client，导致 IDE 报告缺少库并拒绝构建。
 def ensureClientResourcesDir = tasks.register("ensureClientResourcesDir") {
 	def outputDir = layout.buildDirectory.dir("resources/client")
 	outputs.dir(outputDir)
@@ -53,14 +53,13 @@ processResources {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = "UTF-8"
-	// Maximum javac lint warnings (deprecation, unchecked, ...).
+	// 开启全部 javac lint 警告（弃用、未检查转换等）。
 	it.options.compilerArgs += ["-Xlint:all", "-Xmaxwarns", "1000"]
 }
 
 java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
+	// 如果存在 sourcesJar，Loom 会自动将其挂到 RemapSourcesJar 任务和 "build" 任务上。
+	// 若移除此行，则不会生成源码 jar。
 	withSourcesJar()
 
 	sourceCompatibility = JavaVersion.VERSION_25
@@ -76,7 +75,7 @@ jar {
 	}
 }
 
-// configure the maven publication
+// 配置 Maven 发布
 publishing {
 	publications {
 		create("mavenJava", MavenPublication) {
@@ -84,11 +83,10 @@ publishing {
 		}
 	}
 
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	// 发布配置说明见 https://docs.gradle.org/current/userguide/publishing_maven.html
 	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
+		// 在此添加用于发布的仓库。
+		// 注意：此处的 repositories 与顶层的同名块作用不同。
+		// 这里的仓库用于发布构建产物，而非拉取依赖。
 	}
 }

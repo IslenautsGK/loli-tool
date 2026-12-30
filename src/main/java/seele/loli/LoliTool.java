@@ -53,7 +53,7 @@ public class LoliTool implements ModInitializer {
 					.fireResistant());
 
 	@Override
-	// JDT reports legacy generic nullness for Registry.register(Registry<? super T>, ResourceKey<T>, T); all arguments are non-null.
+	// JDT 将 Registry.register(Registry<? super T>, ResourceKey<T>, T) 的泛型空值视为 legacy；实际所有参数均非空。
 	@SuppressWarnings("null")
 	public void onInitialize() {
 		Registry.register(BuiltInRegistries.ITEM, UNIVERSAL_TOOL_KEY, UNIVERSAL_TOOL);
@@ -101,7 +101,7 @@ public class LoliTool implements ModInitializer {
 			if (serverPlayer.blockActionRestricted(serverLevel, pos, serverPlayer.gameMode())) {
 				return InteractionResult.PASS;
 			}
-			// Take over the vanilla block-breaking action and mine the area allowed by the tool's tier.
+			// 接管原版破坏方块行为，按工具阶段允许的范围进行挖掘。
 			AreaMiner.mine(serverPlayer, serverLevel, pos, tool, hitFace);
 			return InteractionResult.SUCCESS;
 		});
@@ -120,15 +120,15 @@ public class LoliTool implements ModInitializer {
 				return InteractionResult.PASS;
 			}
 			if (target.skipAttackInteraction(serverPlayer)) {
-				// e.g. friendly-fire protected players: let vanilla refuse the attack
+				// 例如受友伤保护的玩家：交由原版拒绝此次攻击
 				return InteractionResult.PASS;
 			}
 			if (!ToolTier.getTier(tool).hasCombatAbilities()) {
-				// T0/T1 have no instant kill or cone sweep: let the vanilla attack run.
+				// T0/T1 没有一击必杀或锥形横扫：交由原版攻击流程处理。
 				return InteractionResult.PASS;
 			}
 
-			// One-hit kill through the vanilla damage -> death pipeline, then sweep the view cone.
+			// 经由原版「伤害 → 死亡」流程一击必杀，随后横扫视野锥形范围。
 			Combat.kill(serverPlayer, serverLevel, target, tool);
 			serverPlayer.causeFoodExhaustion(0.1F);
 			serverPlayer.resetAttackStrengthTicker();
@@ -138,9 +138,9 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerPassiveEffects() {
-		// Carrying an ascended (T3) tool in the inventory: immune to damage and death (attacks, void, /kill, ...).
+		// 背包中携带神化（T3）工具：免疫一切伤害与死亡（攻击、虚空、/kill 等）。
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((var entity, var _, var _) -> ToolBuffs.allowDamage(entity));
-		// Carrying an ascended (T3) tool: no hunger drain + creative-style flight (applied per player tick by ServerPlayerTickMixin).
+		// 携带神化（T3）工具：不掉饥饿值 + 创造模式式飞行（由 ServerPlayerTickMixin 在每个玩家 tick 应用）。
 		ServerPlayConnectionEvents.DISCONNECT.register((var listener, var _) -> ToolBuffs.onDisconnect(listener.player));
 	}
 
@@ -154,7 +154,7 @@ public class LoliTool implements ModInitializer {
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return;
 			}
-			// The server clamps everything to what the tool's tier allows.
+			// 服务端将所有设置限幅到工具阶段允许的范围内。
 			var tier = ToolTier.getTier(stack);
 			ToolSettings.set(stack, tier.sanitize(payload.toSettings()));
 			UniversalToolItem.setSilkTouch(stack, payload.silkTouch() && tier.canConfigureMining(), player.level().registryAccess());
