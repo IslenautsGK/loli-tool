@@ -5,14 +5,16 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
+import net.minecraft.world.phys.shapes.CubeVoxelShape;
 import org.jspecify.annotations.NonNull;
 
 /**
- * Draws the wireframe outline of every block that the universal tool will actually mine. The block
- * list comes from the same {@code AreaMiner#findBlocks} used for mining, so the preview matches the
- * real result exactly (shape, same-block-only filter, air/fluid skipping included).
+ * Draws the wireframe outline of the overall shape formed by every block that the universal tool
+ * will actually mine. The block list comes from the same {@code AreaMiner#findBlocks} used for
+ * mining, so the preview matches the real result exactly (shape, same-block-only filter, air/fluid
+ * skipping included). All mined blocks are filled into one discrete voxel shape, so only the outer
+ * edges of the whole shape are drawn (including stair-stepped edges of spheres or scattered blocks).
  */
 public final class AreaOutlineRenderer {
 	/** Bright pink-magenta, matches the tool's palette and stands out against terrain. */
@@ -22,26 +24,35 @@ public final class AreaOutlineRenderer {
 	private AreaOutlineRenderer() {
 	}
 
-	public static void submit(LevelSubmitContext context, Level level, List<@NonNull BlockPos> blocks, BlockPos center) {
+	public static void submit(LevelSubmitContext context, List<@NonNull BlockPos> blocks) {
 		if (blocks.isEmpty()) {
 			return;
 		}
+		var minX = Integer.MAX_VALUE;
+		var minY = Integer.MAX_VALUE;
+		var minZ = Integer.MAX_VALUE;
+		var maxX = Integer.MIN_VALUE;
+		var maxY = Integer.MIN_VALUE;
+		var maxZ = Integer.MIN_VALUE;
+		for (var pos : blocks) {
+			minX = Math.min(minX, pos.getX());
+			minY = Math.min(minY, pos.getY());
+			minZ = Math.min(minZ, pos.getZ());
+			maxX = Math.max(maxX, pos.getX());
+			maxY = Math.max(maxY, pos.getY());
+			maxZ = Math.max(maxZ, pos.getZ());
+		}
+		var shape = new BitSetDiscreteVoxelShape(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
+		for (var pos : blocks) {
+			shape.fill(pos.getX() - minX, pos.getY() - minY, pos.getZ() - minZ);
+		}
+		var outline = new CubeVoxelShape(shape);
+
 		var cameraPos = context.levelState().cameraRenderState.pos;
 		var poseStack = context.poseStack();
-		var collector = context.submitNodeCollector();
 		poseStack.pushPose();
-		poseStack.translate(center.getX() - cameraPos.x, center.getY() - cameraPos.y, center.getZ() - cameraPos.z);
-		for (var pos : blocks) {
-			var state = level.getBlockState(pos);
-			var shape = state.getShape(level, pos);
-			if (shape.isEmpty()) {
-				shape = Shapes.block();
-			}
-			poseStack.pushPose();
-			poseStack.translate(pos.getX() - center.getX(), pos.getY() - center.getY(), pos.getZ() - center.getZ());
-			collector.submitShapeOutline(poseStack, shape, RenderTypes.linesTranslucent(), OUTLINE_COLOR, LINE_WIDTH, false);
-			poseStack.popPose();
-		}
+		poseStack.translate(minX - cameraPos.x, minY - cameraPos.y, minZ - cameraPos.z);
+		context.submitNodeCollector().submitShapeOutline(poseStack, outline, RenderTypes.linesTranslucent(), OUTLINE_COLOR, LINE_WIDTH, false);
 		poseStack.popPose();
 	}
 }

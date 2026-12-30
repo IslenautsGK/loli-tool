@@ -126,7 +126,7 @@ public class LoliToolClient implements ClientModInitializer {
 			if (settings.range() > 0 && client.hitResult instanceof BlockHitResult blockHit) {
 				var target = outlineState.pos();
 				var blocks = AreaMiner.findBlocks(level, target, settings, blockHit.getDirection());
-				AreaOutlineRenderer.submit(context, level, blocks, target);
+				AreaOutlineRenderer.submit(context, blocks);
 			}
 			return true;
 		});
