@@ -42,7 +42,10 @@ public final class AreaOutlineRenderer {
 			maxY = Math.max(maxY, pos.getY());
 			maxZ = Math.max(maxZ, pos.getZ());
 		}
-		var shape = new BitSetDiscreteVoxelShape(maxX - minX + 1, maxY - minY + 1, maxZ - minZ + 1);
+		var sizeX = maxX - minX + 1;
+		var sizeY = maxY - minY + 1;
+		var sizeZ = maxZ - minZ + 1;
+		var shape = new BitSetDiscreteVoxelShape(sizeX, sizeY, sizeZ);
 		for (var pos : blocks) {
 			shape.fill(pos.getX() - minX, pos.getY() - minY, pos.getZ() - minZ);
 		}
@@ -52,6 +55,8 @@ public final class AreaOutlineRenderer {
 		var poseStack = context.poseStack();
 		poseStack.pushPose();
 		poseStack.translate(minX - cameraPos.x, minY - cameraPos.y, minZ - cameraPos.z);
+		// CubeVoxelShape coordinates are normalized to 0..1, so scale the grid up to block units.
+		poseStack.scale(sizeX, sizeY, sizeZ);
 		context.submitNodeCollector().submitShapeOutline(poseStack, outline, RenderTypes.linesTranslucent(), OUTLINE_COLOR, LINE_WIDTH, false);
 		poseStack.popPose();
 	}
