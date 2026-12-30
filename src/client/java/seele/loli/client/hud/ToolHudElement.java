@@ -36,6 +36,7 @@ public class ToolHudElement implements HudElement {
 						: Component.translatable("hud.loli-tool.off").withStyle(ChatFormatting.GOLD));
 		var line2 = Component.translatable("hud.loli-tool.line2",
 				settings.autoSmelt() ? on : off,
+				settings.mobAutoSmelt() ? on : off,
 				settings.sameBlockOnly() ? on : off,
 				settings.rangeKill()
 						? Component.translatable("hud.loli-tool.range_kill_on", settings.killLength(), settings.killWidth()).withStyle(ChatFormatting.GREEN)

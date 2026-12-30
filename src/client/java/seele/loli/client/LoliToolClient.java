@@ -85,6 +85,8 @@ public class LoliToolClient implements ClientModInitializer {
 				}
 				lines.add(Component.translatable("item.loli-tool.universal_tool.auto_smelt",
 						settings.autoSmelt() ? on : off).withStyle(ChatFormatting.AQUA));
+				lines.add(Component.translatable("item.loli-tool.universal_tool.mob_auto_smelt",
+						settings.mobAutoSmelt() ? on : off).withStyle(ChatFormatting.AQUA));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.same_block",
 						settings.sameBlockOnly() ? on : off).withStyle(ChatFormatting.AQUA));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.range_kill",

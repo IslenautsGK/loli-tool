@@ -102,6 +102,10 @@ public class ToolConfigScreen extends Screen {
 		this.killWidthSlider.active = this.settings.rangeKill();
 		this.addRenderableWidget(this.killWidthSlider);
 
+		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.mobAutoSmelt())
+				.create(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.mob_auto_smelt"),
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withMobAutoSmelt(Boolean.TRUE.equals(value)))));
+
 		var doneY = Math.min(this.height - 28, TOP + ROW_HEIGHT * leftRow + 6);
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, _ -> this.onClose())
 				.bounds((this.width - 150) / 2, doneY, 150, WIDGET_HEIGHT)

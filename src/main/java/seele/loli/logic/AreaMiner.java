@@ -11,10 +11,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeManager;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
@@ -38,8 +34,6 @@ public final class AreaMiner {
 	/** Blocks within this Chebyshev distance from the centre also send break particles/sound. */
 	private static final int EFFECT_RADIUS = 2;
 	private static final int DEFAULT_MAX_STACK_SIZE = 64;
-	private static final RecipeManager.CachedCheck<SingleRecipeInput, SmeltingRecipe> SMELTING =
-			RecipeManager.createCheck(RecipeType.SMELTING);
 
 	private AreaMiner() {
 	}
@@ -163,21 +157,9 @@ public final class AreaMiner {
 	private static List<@NonNull ItemStack> smeltDrops(ServerLevel level, List<@NonNull ItemStack> drops) {
 		var smelted = new ArrayList<@NonNull ItemStack>(drops.size());
 		for (var drop : drops) {
-			if (drop.isEmpty()) {
-				continue;
+			if (!drop.isEmpty()) {
+				smelted.add(AutoSmelt.smelt(level, drop));
 			}
-			var input = new SingleRecipeInput(drop);
-			var recipe = SMELTING.getRecipeFor(input, level);
-			if (recipe.isEmpty()) {
-				smelted.add(drop);
-				continue;
-			}
-			var result = recipe.get().value().assemble(input);
-			if (result.isEmpty()) {
-				smelted.add(drop);
-				continue;
-			}
-			smelted.add(result.copyWithCount(result.getCount() * drop.getCount()));
 		}
 		return smelted;
 	}

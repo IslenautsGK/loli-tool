@@ -14,6 +14,7 @@ public record UpdateConfigPayload(
 		int shape,
 		boolean silkTouch,
 		boolean autoSmelt,
+		boolean mobAutoSmelt,
 		boolean sameBlockOnly,
 		boolean rangeKill,
 		int killLength,
@@ -28,6 +29,7 @@ public record UpdateConfigPayload(
 			ByteBufCodecs.VAR_INT, UpdateConfigPayload::shape,
 			ByteBufCodecs.BOOL, UpdateConfigPayload::silkTouch,
 			ByteBufCodecs.BOOL, UpdateConfigPayload::autoSmelt,
+			ByteBufCodecs.BOOL, UpdateConfigPayload::mobAutoSmelt,
 			ByteBufCodecs.BOOL, UpdateConfigPayload::sameBlockOnly,
 			ByteBufCodecs.BOOL, UpdateConfigPayload::rangeKill,
 			ByteBufCodecs.VAR_INT, UpdateConfigPayload::killLength,
@@ -38,13 +40,13 @@ public record UpdateConfigPayload(
 
 	public static UpdateConfigPayload of(ToolSettings settings, boolean silkTouch) {
 		return new UpdateConfigPayload(settings.range(), settings.shape().ordinal(), silkTouch, settings.autoSmelt(),
-				settings.sameBlockOnly(), settings.rangeKill(), settings.killLength(), settings.killWidth(),
-				settings.nightVision(), settings.gamma());
+				settings.mobAutoSmelt(), settings.sameBlockOnly(), settings.rangeKill(), settings.killLength(),
+				settings.killWidth(), settings.nightVision(), settings.gamma());
 	}
 
 	public ToolSettings toSettings() {
-		return new ToolSettings(range, MiningShape.byId(shape), autoSmelt, sameBlockOnly, rangeKill, killLength,
-				killWidth, nightVision, gamma).clamped();
+		return new ToolSettings(range, MiningShape.byId(shape), autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill,
+				killLength, killWidth, nightVision, gamma).clamped();
 	}
 
 	@Override

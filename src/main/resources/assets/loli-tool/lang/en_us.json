@@ -30,9 +30,11 @@
   "item.loli-tool.universal_tool.night_vision": "Night Vision: %s",
   "item.loli-tool.universal_tool.night_vision_on": "ON (brightness %s)",
   "hud.loli-tool.line1": "Range %s | Shape %s | Silk Touch %s",
-  "hud.loli-tool.line2": "Auto Smelt %s | Same Block %s | Range Kill %s | Night Vision %s",
+  "hud.loli-tool.line2": "Auto Smelt %s | Mob Smelt %s | Same Block %s | Range Kill %s | Night Vision %s",
   "hud.loli-tool.on": "ON",
   "hud.loli-tool.off": "OFF",
   "hud.loli-tool.range_kill_on": "ON (L %s W %s)",
-  "hud.loli-tool.night_vision_on": "ON (%s)"
+  "hud.loli-tool.night_vision_on": "ON (%s)",
+  "screen.loli-tool.mob_auto_smelt": "Mob Auto Smelt",
+  "item.loli-tool.universal_tool.mob_auto_smelt": "Mob auto smelt: %s"
 }

@@ -12,6 +12,7 @@ public record ToolSettings(
 		int range,
 		MiningShape shape,
 		boolean autoSmelt,
+		boolean mobAutoSmelt,
 		boolean sameBlockOnly,
 		boolean rangeKill,
 		int killLength,
@@ -31,12 +32,13 @@ public record ToolSettings(
 	public static final float MAX_GAMMA = 15.0F;
 	public static final float DEFAULT_GAMMA = 15.0F;
 
-	public static final ToolSettings DEFAULT = new ToolSettings(DEFAULT_RANGE, MiningShape.CUBE, false, false, false,
+	public static final ToolSettings DEFAULT = new ToolSettings(DEFAULT_RANGE, MiningShape.CUBE, false, false, false, false,
 			DEFAULT_KILL_LENGTH, DEFAULT_KILL_WIDTH, false, DEFAULT_GAMMA);
 
 	private static final String TAG_RANGE = "loli_tool_range";
 	private static final String TAG_SHAPE = "loli_tool_shape";
 	private static final String TAG_AUTO_SMELT = "loli_tool_auto_smelt";
+	private static final String TAG_MOB_AUTO_SMELT = "loli_tool_mob_auto_smelt";
 	private static final String TAG_SAME_BLOCK = "loli_tool_same_block";
 	private static final String TAG_RANGE_KILL = "loli_tool_range_kill";
 	private static final String TAG_KILL_LENGTH = "loli_tool_kill_length";
@@ -54,6 +56,7 @@ public record ToolSettings(
 				Math.clamp(range, MIN_RANGE, MAX_RANGE),
 				shape,
 				autoSmelt,
+				mobAutoSmelt,
 				sameBlockOnly,
 				rangeKill,
 				Math.clamp(killLength, MIN_KILL_LENGTH, MAX_KILL_LENGTH),
@@ -63,39 +66,43 @@ public record ToolSettings(
 	}
 
 	public ToolSettings withRange(int value) {
-		return new ToolSettings(value, shape, autoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
+		return new ToolSettings(value, shape, autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
 	}
 
 	public ToolSettings withShape(MiningShape value) {
-		return new ToolSettings(range, value, autoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
+		return new ToolSettings(range, value, autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
 	}
 
 	public ToolSettings withAutoSmelt(boolean value) {
-		return new ToolSettings(range, shape, value, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
+		return new ToolSettings(range, shape, value, mobAutoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
+	}
+
+	public ToolSettings withMobAutoSmelt(boolean value) {
+		return new ToolSettings(range, shape, autoSmelt, value, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
 	}
 
 	public ToolSettings withSameBlockOnly(boolean value) {
-		return new ToolSettings(range, shape, autoSmelt, value, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
+		return new ToolSettings(range, shape, autoSmelt, mobAutoSmelt, value, rangeKill, killLength, killWidth, nightVision, gamma).clamped();
 	}
 
 	public ToolSettings withRangeKill(boolean value) {
-		return new ToolSettings(range, shape, autoSmelt, sameBlockOnly, value, killLength, killWidth, nightVision, gamma).clamped();
+		return new ToolSettings(range, shape, autoSmelt, mobAutoSmelt, sameBlockOnly, value, killLength, killWidth, nightVision, gamma).clamped();
 	}
 
 	public ToolSettings withKillLength(int value) {
-		return new ToolSettings(range, shape, autoSmelt, sameBlockOnly, rangeKill, value, killWidth, nightVision, gamma).clamped();
+		return new ToolSettings(range, shape, autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill, value, killWidth, nightVision, gamma).clamped();
 	}
 
 	public ToolSettings withKillWidth(int value) {
-		return new ToolSettings(range, shape, autoSmelt, sameBlockOnly, rangeKill, killLength, value, nightVision, gamma).clamped();
+		return new ToolSettings(range, shape, autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill, killLength, value, nightVision, gamma).clamped();
 	}
 
 	public ToolSettings withNightVision(boolean value) {
-		return new ToolSettings(range, shape, autoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, value, gamma).clamped();
+		return new ToolSettings(range, shape, autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, value, gamma).clamped();
 	}
 
 	public ToolSettings withGamma(float value) {
-		return new ToolSettings(range, shape, autoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, value).clamped();
+		return new ToolSettings(range, shape, autoSmelt, mobAutoSmelt, sameBlockOnly, rangeKill, killLength, killWidth, nightVision, value).clamped();
 	}
 
 	/** Reads the settings stored on the stack, falling back to defaults for missing tags. */
@@ -109,6 +116,7 @@ public record ToolSettings(
 				tag.getIntOr(TAG_RANGE, DEFAULT_RANGE),
 				MiningShape.byId(tag.getIntOr(TAG_SHAPE, MiningShape.CUBE.ordinal())),
 				tag.getBooleanOr(TAG_AUTO_SMELT, false),
+				tag.getBooleanOr(TAG_MOB_AUTO_SMELT, false),
 				tag.getBooleanOr(TAG_SAME_BLOCK, false),
 				tag.getBooleanOr(TAG_RANGE_KILL, false),
 				tag.getIntOr(TAG_KILL_LENGTH, DEFAULT_KILL_LENGTH),
@@ -124,6 +132,7 @@ public record ToolSettings(
 			tag.putInt(TAG_RANGE, clamped.range());
 			tag.putInt(TAG_SHAPE, clamped.shape().ordinal());
 			tag.putBoolean(TAG_AUTO_SMELT, clamped.autoSmelt());
+			tag.putBoolean(TAG_MOB_AUTO_SMELT, clamped.mobAutoSmelt());
 			tag.putBoolean(TAG_SAME_BLOCK, clamped.sameBlockOnly());
 			tag.putBoolean(TAG_RANGE_KILL, clamped.rangeKill());
 			tag.putInt(TAG_KILL_LENGTH, clamped.killLength());

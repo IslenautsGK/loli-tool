@@ -30,9 +30,11 @@
   "item.loli-tool.universal_tool.night_vision": "夜视：%s",
   "item.loli-tool.universal_tool.night_vision_on": "开（亮度 %s）",
   "hud.loli-tool.line1": "范围 %s | 形状 %s | 精准采集 %s",
-  "hud.loli-tool.line2": "自动熔炼 %s | 仅同类 %s | 范围击杀 %s | 夜视 %s",
+  "hud.loli-tool.line2": "自动熔炼 %s | 击杀熔炼 %s | 仅同类 %s | 范围击杀 %s | 夜视 %s",
   "hud.loli-tool.on": "开",
   "hud.loli-tool.off": "关",
   "hud.loli-tool.range_kill_on": "开（长 %s 宽 %s）",
-  "hud.loli-tool.night_vision_on": "开（%s）"
+  "hud.loli-tool.night_vision_on": "开（%s）",
+  "screen.loli-tool.mob_auto_smelt": "击杀自动熔炼",
+  "item.loli-tool.universal_tool.mob_auto_smelt": "击杀自动熔炼：%s"
 }
