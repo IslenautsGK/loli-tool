@@ -22,8 +22,8 @@ import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * 破坏目标方块周围配置挖掘区域内的所有方块。区域以目标方块为锚点，沿背离所点击面（点击面的相反方向）
- * 向方块内部延伸，因此绝不会触及目标方块后方或玩家身后的方块。
+ * 破坏目标方块周围配置挖掘区域内的所有方块。立方体与平面区域以目标方块为锚点，沿背离所点击面（点击面的相反方向）
+ * 向方块内部延伸，因此绝不会触及目标方块后方或玩家身后的方块；球体区域以目标方块为中心。
  * 每个方块都遵循原版破坏流程（playerWillDestroy -> removeBlock -> destroy -> playerDestroy），
  * 使战利品表、附魔（时运 / 精准采集）、方块实体、经验及方块特有行为均照常生效。
  * 所有掉落物会被收集、按需熔炼、预先合并为满堆叠后直接放入玩家背包（装不下的部分生成在目标方块位置）。
@@ -37,8 +37,8 @@ public final class AreaMiner {
 	}
 
 	/**
-	 * 按给定设置返回一次挖掘会破坏的方块（按遍历顺序）：以目标方块为锚点、
-	 * 沿背离所点击面的方向延伸的配置形状，并跳过世界边界外、空气、流体，
+	 * 按给定设置返回一次挖掘会破坏的方块（按遍历顺序）：以目标方块为锚点
+	 * （立方体与平面沿背离所点击面的方向延伸，球体以目标方块为中心），并跳过世界边界外、空气、流体，
 	 * 以及开启「仅同类方块」时的其他类型方块。
 	 * 实际挖掘与客户端轮廓预览共用此方法，确保预览始终与实际挖掘结果一致。
 	 */
@@ -55,14 +55,22 @@ public final class AreaMiner {
 		// PLANE 只挖掘目标方块所在的单层；CUBE 与 SPHERE 向方块内部延伸 2*radius。
 		var forwardExtent = shape == MiningShape.PLANE ? 0 : 2 * radius;
 
-		// 挖掘区域的包围盒：沿挖掘方向 0..forwardExtent，横向与纵向 ±radius。
+		// 挖掘区域的包围盒：CUBE 与 PLANE 沿挖掘方向 0..forwardExtent，横向与纵向 ±radius；
+		// SPHERE 以目标方块为中心，三轴均为 ±radius。
 		int minX;
 		int maxX;
 		int minY;
 		int maxY;
 		int minZ;
 		int maxZ;
-		if (dx != 0) {
+		if (shape == MiningShape.SPHERE) {
+			minX = center.getX() - radius;
+			maxX = center.getX() + radius;
+			minY = center.getY() - radius;
+			maxY = center.getY() + radius;
+			minZ = center.getZ() - radius;
+			maxZ = center.getZ() + radius;
+		} else if (dx != 0) {
 			minX = center.getX() + Math.min(0, dx * forwardExtent);
 			maxX = center.getX() + Math.max(0, dx * forwardExtent);
 			minY = center.getY() - radius;
@@ -84,10 +92,7 @@ public final class AreaMiner {
 			minZ = center.getZ() + Math.min(0, dz * forwardExtent);
 			maxZ = center.getZ() + Math.max(0, dz * forwardExtent);
 		}
-		// SPHERE：半径为 r 的球体，球心位于距所点击面向内 r 格处（内接于立方体）。
-		var sphereX = center.getX() + dx * radius;
-		var sphereY = center.getY() + dy * radius;
-		var sphereZ = center.getZ() + dz * radius;
+		// SPHERE：以目标方块为中心、半径为 r 的球体。
 		var sphereRadiusSqr = radius * radius;
 		var targetBlock = level.getBlockState(center).getBlock();
 
@@ -97,9 +102,9 @@ public final class AreaMiner {
 				continue;
 			}
 			if (shape == MiningShape.SPHERE) {
-				var sx = pos.getX() - sphereX;
-				var sy = pos.getY() - sphereY;
-				var sz = pos.getZ() - sphereZ;
+				var sx = pos.getX() - center.getX();
+				var sy = pos.getY() - center.getY();
+				var sz = pos.getZ() - center.getZ();
 				if (sx * sx + sy * sy + sz * sz > sphereRadiusSqr) {
 					continue;
 				}
