@@ -1,0 +1,16 @@
+{
+  "type": "loli-tool:tool_upgrade",
+  "from_tier": 1,
+  "category": "equipment",
+  "pattern": [
+    "NSN",
+    "BTB",
+    "NSN"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "S": "minecraft:wither_skeleton_skull",
+    "B": "minecraft:netherite_block",
+    "T": "loli-tool:universal_tool"
+  }
+}

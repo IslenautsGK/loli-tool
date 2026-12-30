@@ -6,7 +6,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import seele.loli.item.ToolSettings;
+import seele.loli.item.ToolTier;
 
 /** Shared one-hit kill pipeline of the universal tool. */
 public final class Combat {
@@ -24,7 +24,7 @@ public final class Combat {
 		if (!target.isAlive()) {
 			return;
 		}
-		var smeltDrops = ToolSettings.get(tool).mobAutoSmelt();
+		var smeltDrops = ToolTier.effective(tool).mobAutoSmelt();
 		if (smeltDrops) {
 			MobDropSmelter.begin(level);
 		}

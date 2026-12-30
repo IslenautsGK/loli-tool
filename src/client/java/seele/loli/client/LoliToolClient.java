@@ -24,6 +24,7 @@ import seele.loli.client.hud.ToolHudElement;
 import seele.loli.client.render.AreaOutlineRenderer;
 import seele.loli.client.screen.ToolConfigScreen;
 import seele.loli.item.ToolSettings;
+import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.logic.AreaMiner;
 import seele.loli.network.UpdateConfigPayload;
@@ -46,9 +47,9 @@ public class LoliToolClient implements ClientModInitializer {
 			if (!(stack.getItem() instanceof UniversalToolItem) || !isShiftDown()) {
 				return true;
 			}
-			var current = ToolSettings.get(stack);
+			var current = ToolTier.effective(stack);
 			var delta = yOffset > 0.0D ? 1 : -1;
-			var next = current.withRange(Math.clamp(current.range() + delta, ToolSettings.MIN_RANGE, ToolSettings.MAX_RANGE));
+			var next = current.withRange(Math.clamp(current.range() + delta, 0, ToolTier.getTier(stack).maxRange()));
 			if (!next.equals(current)) {
 				ClientPlayNetworking.send(UpdateConfigPayload.of(next, UniversalToolItem.hasSilkTouch(stack)));
 			}
@@ -62,7 +63,7 @@ public class LoliToolClient implements ClientModInitializer {
 				if (client.gui.screen() == null && player != null
 						&& player.getMainHandItem().getItem() instanceof UniversalToolItem) {
 					var stack = player.getMainHandItem();
-					client.gui.setScreen(new ToolConfigScreen(ToolSettings.get(stack), UniversalToolItem.hasSilkTouch(stack)));
+					client.gui.setScreen(new ToolConfigScreen(ToolTier.getTier(stack), ToolTier.effective(stack), UniversalToolItem.hasSilkTouch(stack)));
 				}
 			}
 			// Apply the night vision gamma of any carried tool to the lightmap.
@@ -72,16 +73,20 @@ public class LoliToolClient implements ClientModInitializer {
 		// Tooltip: full configuration summary + hints with the actually bound keys.
 		ItemTooltipCallback.EVENT.register((var stack, var _, var _, var lines) -> {
 			if (stack.getItem() instanceof UniversalToolItem) {
-				var settings = ToolSettings.get(stack);
+				var tier = ToolTier.getTier(stack);
+				var settings = tier.sanitize(ToolSettings.get(stack));
 				var on = Component.translatable("hud.loli-tool.on").withStyle(ChatFormatting.GREEN);
 				var off = Component.translatable("hud.loli-tool.off").withStyle(ChatFormatting.GRAY);
+				lines.add(Component.translatable("item.loli-tool.universal_tool.tier", tier.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.range", settings.side(), settings.side()).withStyle(ChatFormatting.AQUA));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.shape", settings.shape().displayName()).withStyle(ChatFormatting.AQUA));
 				if (UniversalToolItem.hasSilkTouch(stack)) {
 					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_on").withStyle(ChatFormatting.GREEN));
-				} else {
+				} else if (tier.hasCombatAbilities()) {
 					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_off",
 							roman(UniversalToolItem.FORTUNE_LEVEL), roman(UniversalToolItem.LOOTING_LEVEL)).withStyle(ChatFormatting.GOLD));
+				} else {
+					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_off_plain").withStyle(ChatFormatting.GOLD));
 				}
 				lines.add(Component.translatable("item.loli-tool.universal_tool.auto_smelt",
 						settings.autoSmelt() ? on : off).withStyle(ChatFormatting.AQUA));
@@ -99,7 +104,9 @@ public class LoliToolClient implements ClientModInitializer {
 								? Component.translatable("item.loli-tool.universal_tool.night_vision_on",
 										String.format(Locale.ROOT, "%.1f", settings.gamma())).withStyle(ChatFormatting.GREEN)
 								: off).withStyle(ChatFormatting.AQUA));
-				lines.add(Component.translatable("item.loli-tool.universal_tool.blessing").withStyle(ChatFormatting.LIGHT_PURPLE));
+				if (tier.hasBlessing()) {
+					lines.add(Component.translatable("item.loli-tool.universal_tool.blessing").withStyle(ChatFormatting.LIGHT_PURPLE));
+				}
 				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_scroll").withStyle(ChatFormatting.DARK_GRAY));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_open",
 						OPEN_CONFIG.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.DARK_GRAY));
@@ -124,7 +131,7 @@ public class LoliToolClient implements ClientModInitializer {
 			if (level == null) {
 				return true;
 			}
-			var settings = ToolSettings.get(stack);
+			var settings = ToolTier.effective(stack);
 			if (settings.range() > 0 && client.hitResult instanceof BlockHitResult blockHit) {
 				var target = outlineState.pos();
 				var blocks = AreaMiner.findBlocks(level, target, settings, blockHit.getDirection());
@@ -148,7 +155,7 @@ public class LoliToolClient implements ClientModInitializer {
 		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
 			var stack = inventory.getItem(slot);
 			if (stack.getItem() instanceof UniversalToolItem) {
-				var settings = ToolSettings.get(stack);
+				var settings = ToolTier.effective(stack);
 				if (settings.nightVision()) {
 					gamma = Math.max(gamma, settings.gamma());
 				}

@@ -8,9 +8,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import seele.loli.item.ToolSettings;
+import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
-/** Shows the current tool configuration in two lines above the hotbar while holding the tool. */
+/** Shows the tool's tier and current configuration in two lines above the hotbar while holding it. */
 public class ToolHudElement implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
@@ -24,12 +25,14 @@ public class ToolHudElement implements HudElement {
 			return;
 		}
 
-		var settings = ToolSettings.get(stack);
+		var tier = ToolTier.getTier(stack);
+		var settings = tier.sanitize(ToolSettings.get(stack));
 		var on = Component.translatable("hud.loli-tool.on").withStyle(ChatFormatting.GREEN);
 		var off = Component.translatable("hud.loli-tool.off").withStyle(ChatFormatting.GRAY);
 		var silk = UniversalToolItem.hasSilkTouch(stack);
 
 		var line1 = Component.translatable("hud.loli-tool.line1",
+				tier.displayName().copy().withStyle(ChatFormatting.LIGHT_PURPLE),
 				Component.literal(settings.side() + "×" + settings.side()).withStyle(ChatFormatting.AQUA),
 				settings.shape().displayName().copy().withStyle(ChatFormatting.AQUA),
 				silk ? Component.translatable("hud.loli-tool.on").withStyle(ChatFormatting.AQUA)

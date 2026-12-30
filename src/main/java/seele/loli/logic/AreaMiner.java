@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import org.jspecify.annotations.NonNull;
 import seele.loli.item.MiningShape;
 import seele.loli.item.ToolSettings;
+import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
@@ -121,7 +122,7 @@ public final class AreaMiner {
 	}
 
 	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
-		var settings = ToolSettings.get(tool);
+		var settings = ToolTier.effective(tool);
 		var blocks = findBlocks(level, center, settings, hitFace);
 		var drops = new ArrayList<@NonNull ItemStack>();
 		DropCollector.begin(drops);

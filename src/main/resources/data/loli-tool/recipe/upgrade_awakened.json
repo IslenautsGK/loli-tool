@@ -1,0 +1,15 @@
+{
+  "type": "loli-tool:tool_upgrade",
+  "from_tier": 0,
+  "category": "equipment",
+  "pattern": [
+    "NDN",
+    "DTD",
+    "NDN"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "D": "minecraft:diamond_block",
+    "T": "loli-tool:universal_tool"
+  }
+}

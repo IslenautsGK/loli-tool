@@ -1,0 +1,17 @@
+{
+  "type": "loli-tool:tool_upgrade",
+  "from_tier": 2,
+  "category": "equipment",
+  "pattern": [
+    "NEN",
+    "BTB",
+    "NSN"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "E": "minecraft:dragon_egg",
+    "B": "minecraft:netherite_block",
+    "S": "minecraft:elytra",
+    "T": "loli-tool:universal_tool"
+  }
+}

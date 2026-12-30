@@ -9,6 +9,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
+import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
@@ -25,12 +26,12 @@ public final class ToolBuffs {
 	private ToolBuffs() {
 	}
 
-	/** Returns the carried universal tool (inventory, hotbar, armor slots or offhand), or null if none. */
+	/** Returns the carried ascended (T3) universal tool, or null when the player has none. */
 	public static @Nullable ItemStack findCarriedTool(Player player) {
 		var inventory = player.getInventory();
 		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
 			var stack = inventory.getItem(slot);
-			if (stack.getItem() instanceof UniversalToolItem) {
+			if (stack.getItem() instanceof UniversalToolItem && ToolTier.getTier(stack).hasBlessing()) {
 				return stack;
 			}
 		}

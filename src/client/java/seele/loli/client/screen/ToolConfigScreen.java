@@ -16,24 +16,30 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import seele.loli.item.MiningShape;
 import seele.loli.item.ToolSettings;
+import seele.loli.item.ToolTier;
 import seele.loli.network.UpdateConfigPayload;
 
-/** In-game configuration screen of the universal tool (opened with G while holding it). */
+/**
+ * In-game configuration screen of the universal tool (opened with G while holding it). Controls
+ * that the tool's current tier has not unlocked yet are shown but disabled.
+ */
 public class ToolConfigScreen extends Screen {
 	private static final int COLUMN_WIDTH = 150;
 	private static final int COLUMN_GAP = 10;
 	private static final int ROW_HEIGHT = 22;
-	private static final int TOP = 34;
+	private static final int TOP = 40;
 	private static final int WIDGET_HEIGHT = 20;
 
+	private final ToolTier tier;
 	private ToolSettings settings;
 	private boolean silkTouch;
 	private @Nullable ValueSlider killLengthSlider;
 	private @Nullable ValueSlider killWidthSlider;
 	private @Nullable ValueSlider gammaSlider;
 
-	public ToolConfigScreen(ToolSettings settings, boolean silkTouch) {
+	public ToolConfigScreen(ToolTier tier, ToolSettings settings, boolean silkTouch) {
 		super(Component.translatable("screen.loli-tool.config"));
+		this.tier = tier;
 		this.settings = settings;
 		this.silkTouch = silkTouch;
 	}
@@ -44,67 +50,87 @@ public class ToolConfigScreen extends Screen {
 	@SuppressWarnings("null")
 	protected void init() {
 		super.init();
+		var mining = this.tier.canConfigureMining();
+		var combat = this.tier.hasCombatAbilities();
+		var blessing = this.tier.hasBlessing();
+		var maxRange = Math.max(1, this.tier.maxRange());
 		var leftX = (this.width - (COLUMN_WIDTH * 2 + COLUMN_GAP)) / 2;
 		var rightX = leftX + COLUMN_WIDTH + COLUMN_GAP;
 		var leftRow = 0;
 		var rightRow = 0;
 
 		// Left column: mining behaviour.
-		this.addRenderableWidget(new ValueSlider(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
-				ToolSettings.MIN_RANGE, ToolSettings.MAX_RANGE, this.settings.range(),
+		var rangeSlider = new ValueSlider(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
+				0, maxRange, Math.min(this.settings.range(), maxRange),
 				ToolConfigScreen::rangeLabel,
-				value -> this.apply(this.settings.withRange(round(value)))));
+				value -> this.apply(this.settings.withRange(round(value))));
+		rangeSlider.active = mining;
+		this.addRenderableWidget(rangeSlider);
 
-		this.addRenderableWidget(CycleButton.<MiningShape>builder(MiningShape::displayName, this.settings.shape())
+		var shapeButton = CycleButton.<MiningShape>builder(MiningShape::displayName, this.settings.shape())
 				.withValues(List.of(MiningShape.values()))
 				.create(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.shape"),
-						(AbstractCycleButton<MiningShape> _, MiningShape value) -> this.apply(this.settings.withShape(value))));
+						(AbstractCycleButton<MiningShape> _, MiningShape value) -> this.apply(this.settings.withShape(value)));
+		shapeButton.active = mining;
+		this.addRenderableWidget(shapeButton);
 
-		this.addRenderableWidget(CycleButton.onOffBuilder(this.silkTouch)
+		var silkButton = CycleButton.onOffBuilder(this.silkTouch)
 				.create(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.silk"),
-						(AbstractCycleButton<Boolean> _, Boolean value) -> this.setSilk(Boolean.TRUE.equals(value))));
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.setSilk(Boolean.TRUE.equals(value)));
+		silkButton.active = mining;
+		this.addRenderableWidget(silkButton);
 
-		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.autoSmelt())
+		var autoSmeltButton = CycleButton.onOffBuilder(this.settings.autoSmelt())
 				.create(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.auto_smelt"),
-						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withAutoSmelt(Boolean.TRUE.equals(value)))));
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withAutoSmelt(Boolean.TRUE.equals(value))));
+		autoSmeltButton.active = mining;
+		this.addRenderableWidget(autoSmeltButton);
 
-		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.sameBlockOnly())
+		var sameBlockButton = CycleButton.onOffBuilder(this.settings.sameBlockOnly())
 				.create(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.same_block"),
-						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withSameBlockOnly(Boolean.TRUE.equals(value)))));
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withSameBlockOnly(Boolean.TRUE.equals(value))));
+		sameBlockButton.active = mining;
+		this.addRenderableWidget(sameBlockButton);
 
-		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.nightVision())
+		var nightVisionButton = CycleButton.onOffBuilder(this.settings.nightVision())
 				.create(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.night_vision"),
-						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withNightVision(Boolean.TRUE.equals(value)))));
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withNightVision(Boolean.TRUE.equals(value))));
+		nightVisionButton.active = blessing;
+		this.addRenderableWidget(nightVisionButton);
 
 		this.gammaSlider = new ValueSlider(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
 				ToolSettings.MIN_GAMMA, ToolSettings.MAX_GAMMA, this.settings.gamma(),
 				ToolConfigScreen::gammaLabel,
 				value -> this.apply(this.settings.withGamma((float) value)));
-		this.gammaSlider.active = this.settings.nightVision();
+		this.gammaSlider.active = blessing && this.settings.nightVision();
 		this.addRenderableWidget(this.gammaSlider);
 
-		// Right column: range kill.
-		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.rangeKill())
+		// Right column: combat behaviour.
+		var rangeKillButton = CycleButton.onOffBuilder(this.settings.rangeKill())
 				.create(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.range_kill"),
-						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withRangeKill(Boolean.TRUE.equals(value)))));
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withRangeKill(Boolean.TRUE.equals(value))));
+		rangeKillButton.active = combat;
+		this.addRenderableWidget(rangeKillButton);
 
 		this.killLengthSlider = new ValueSlider(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
 				ToolSettings.MIN_KILL_LENGTH, ToolSettings.MAX_KILL_LENGTH, this.settings.killLength(),
 				value -> Component.translatable("screen.loli-tool.kill_length", round(value)),
 				value -> this.apply(this.settings.withKillLength(round(value))));
-		this.killLengthSlider.active = this.settings.rangeKill();
+		this.killLengthSlider.active = combat && this.settings.rangeKill();
 		this.addRenderableWidget(this.killLengthSlider);
 
 		this.killWidthSlider = new ValueSlider(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
 				ToolSettings.MIN_KILL_WIDTH, ToolSettings.MAX_KILL_WIDTH, this.settings.killWidth(),
 				value -> Component.translatable("screen.loli-tool.kill_width", round(value)),
 				value -> this.apply(this.settings.withKillWidth(round(value))));
-		this.killWidthSlider.active = this.settings.rangeKill();
+		this.killWidthSlider.active = combat && this.settings.rangeKill();
 		this.addRenderableWidget(this.killWidthSlider);
 
-		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.mobAutoSmelt())
+		var mobAutoSmeltButton = CycleButton.onOffBuilder(this.settings.mobAutoSmelt())
 				.create(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.mob_auto_smelt"),
-						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withMobAutoSmelt(Boolean.TRUE.equals(value)))));
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withMobAutoSmelt(Boolean.TRUE.equals(value))));
+		mobAutoSmeltButton.active = combat;
+		this.addRenderableWidget(mobAutoSmeltButton);
 
 		var doneY = Math.min(this.height - 28, TOP + ROW_HEIGHT * leftRow + 6);
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, _ -> this.onClose())
@@ -131,18 +157,20 @@ public class ToolConfigScreen extends Screen {
 
 	private void apply(ToolSettings next) {
 		this.settings = next;
+		var combat = this.tier.hasCombatAbilities();
+		var blessing = this.tier.hasBlessing();
 		// Copy the nullable slider fields into locals so null analysis keeps the checks across the assignments.
 		var lengthSlider = this.killLengthSlider;
 		if (lengthSlider != null) {
-			lengthSlider.active = next.rangeKill();
+			lengthSlider.active = combat && next.rangeKill();
 		}
 		var widthSlider = this.killWidthSlider;
 		if (widthSlider != null) {
-			widthSlider.active = next.rangeKill();
+			widthSlider.active = combat && next.rangeKill();
 		}
 		var gammaSlider = this.gammaSlider;
 		if (gammaSlider != null) {
-			gammaSlider.active = next.nightVision();
+			gammaSlider.active = blessing && next.nightVision();
 		}
 		ClientPlayNetworking.send(UpdateConfigPayload.of(next, this.silkTouch));
 	}
@@ -156,6 +184,8 @@ public class ToolConfigScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		super.extractRenderState(graphics);
 		graphics.centeredText(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
+		graphics.centeredText(this.font, Component.translatable("screen.loli-tool.tier", this.tier.displayName()),
+				this.width / 2, 26, 0xFFAAAAAA);
 	}
 
 	@Override

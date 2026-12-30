@@ -10,9 +10,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -20,19 +18,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import seele.loli.item.ToolSettings;
+import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.logic.AreaMiner;
 import seele.loli.logic.Combat;
@@ -40,6 +34,7 @@ import seele.loli.logic.RangeKill;
 import seele.loli.logic.ToolBuffs;
 import seele.loli.network.RangeKillPayload;
 import seele.loli.network.UpdateConfigPayload;
+import seele.loli.recipe.ToolUpgradeRecipe;
 
 public class LoliTool implements ModInitializer {
 	public static final String MOD_ID = "loli-tool";
@@ -50,29 +45,19 @@ public class LoliTool implements ModInitializer {
 	public static final ResourceKey<CreativeModeTab> TOOLS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities"));
 	public static final ResourceKey<CreativeModeTab> COMBAT_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("combat"));
 
-	// JDT flags DataComponents.ENCHANTMENTS (legacy generic type argument in the Minecraft jar) as unchecked conversion.
-	@SuppressWarnings("null")
 	public static final UniversalToolItem UNIVERSAL_TOOL = new UniversalToolItem(
 			new Item.Properties()
 					.setId(UNIVERSAL_TOOL_KEY)
 					.stacksTo(1)
 					.rarity(Rarity.EPIC)
-					.fireResistant()
-					.attributes(ItemAttributeModifiers.builder()
-							.add(Attributes.ATTACK_DAMAGE,
-									new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 1_000_000.0D, AttributeModifier.Operation.ADD_VALUE),
-									EquipmentSlotGroup.MAINHAND, ItemAttributeModifiers.Display.hidden())
-							.add(Attributes.ATTACK_SPEED,
-									new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, 1024.0D, AttributeModifier.Operation.ADD_VALUE),
-									EquipmentSlotGroup.MAINHAND, ItemAttributeModifiers.Display.hidden())
-							.build())
-					.delayedComponent(DataComponents.ENCHANTMENTS, LoliTool::defaultEnchantments));
+					.fireResistant());
 
 	@Override
 	// JDT reports legacy generic nullness for Registry.register(Registry<? super T>, ResourceKey<T>, T); all arguments are non-null.
 	@SuppressWarnings("null")
 	public void onInitialize() {
 		Registry.register(BuiltInRegistries.ITEM, UNIVERSAL_TOOL_KEY, UNIVERSAL_TOOL);
+		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("tool_upgrade"), ToolUpgradeRecipe.SERIALIZER);
 
 		registerCreativeTabs();
 		registerMiningEvents();
@@ -87,19 +72,17 @@ public class LoliTool implements ModInitializer {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
-	private static ItemEnchantments defaultEnchantments(HolderLookup.Provider registries) {
-		var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
-		var mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
-		mutable.set(lookup.getOrThrow(Enchantments.FORTUNE), UniversalToolItem.FORTUNE_LEVEL);
-		mutable.set(lookup.getOrThrow(Enchantments.LOOTING), UniversalToolItem.LOOTING_LEVEL);
-		return mutable.toImmutable();
-	}
-
 	private static void registerCreativeTabs() {
 		CreativeModeTabEvents.MODIFY_OUTPUT_ALL.register((var tab, var output) -> {
 			BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(tab)
 					.filter(key -> TOOLS_TAB.equals(key) || COMBAT_TAB.equals(key))
-					.ifPresent(_ -> output.accept(UNIVERSAL_TOOL));
+					.ifPresent(_ -> {
+						for (var tier : ToolTier.values()) {
+							var stack = new ItemStack(UNIVERSAL_TOOL);
+							ToolTier.setTier(stack, tier);
+							output.accept(stack);
+						}
+					});
 		});
 	}
 
@@ -118,7 +101,7 @@ public class LoliTool implements ModInitializer {
 			if (serverPlayer.blockActionRestricted(serverLevel, pos, serverPlayer.gameMode())) {
 				return InteractionResult.PASS;
 			}
-			// Take over the vanilla block-breaking action and mine the whole area at once.
+			// Take over the vanilla block-breaking action and mine the area allowed by the tool's tier.
 			AreaMiner.mine(serverPlayer, serverLevel, pos, tool, hitFace);
 			return InteractionResult.SUCCESS;
 		});
@@ -140,6 +123,10 @@ public class LoliTool implements ModInitializer {
 				// e.g. friendly-fire protected players: let vanilla refuse the attack
 				return InteractionResult.PASS;
 			}
+			if (!ToolTier.getTier(tool).hasCombatAbilities()) {
+				// T0/T1 have no instant kill or cone sweep: let the vanilla attack run.
+				return InteractionResult.PASS;
+			}
 
 			// One-hit kill through the vanilla damage -> death pipeline, then sweep the view cone.
 			Combat.kill(serverPlayer, serverLevel, target, tool);
@@ -151,9 +138,9 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerPassiveEffects() {
-		// Carrying the tool in the inventory: immune to damage and death (covers attacks, void, /kill, ...).
+		// Carrying an ascended (T3) tool in the inventory: immune to damage and death (attacks, void, /kill, ...).
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((var entity, var _, var _) -> ToolBuffs.allowDamage(entity));
-		// Carrying the tool in the inventory: no hunger drain + creative-style flight (applied per player tick by ServerPlayerTickMixin).
+		// Carrying an ascended (T3) tool: no hunger drain + creative-style flight (applied per player tick by ServerPlayerTickMixin).
 		ServerPlayConnectionEvents.DISCONNECT.register((var listener, var _) -> ToolBuffs.onDisconnect(listener.player));
 	}
 
@@ -167,8 +154,10 @@ public class LoliTool implements ModInitializer {
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return;
 			}
-			ToolSettings.set(stack, payload.toSettings());
-			UniversalToolItem.setSilkTouch(stack, payload.silkTouch(), player.level().registryAccess());
+			// The server clamps everything to what the tool's tier allows.
+			var tier = ToolTier.getTier(stack);
+			ToolSettings.set(stack, tier.sanitize(payload.toSettings()));
+			UniversalToolItem.setSilkTouch(stack, payload.silkTouch() && tier.canConfigureMining(), player.level().registryAccess());
 			player.containerMenu.broadcastChanges();
 		});
 
@@ -178,7 +167,7 @@ public class LoliTool implements ModInitializer {
 				return;
 			}
 			var stack = player.getMainHandItem();
-			if (!(stack.getItem() instanceof UniversalToolItem) || !ToolSettings.get(stack).rangeKill()) {
+			if (!(stack.getItem() instanceof UniversalToolItem) || !ToolTier.effective(stack).rangeKill()) {
 				return;
 			}
 			RangeKill.killInCone(player, serverLevel, stack, null);

@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import seele.loli.item.ToolSettings;
+import seele.loli.item.ToolTier;
 
 /**
  * Kills every living entity inside a cone in front of the player's view. The cone starts at the
@@ -24,7 +24,7 @@ public final class RangeKill {
 	 * entity, which was already killed). Does nothing when range kill is disabled.
 	 */
 	public static void killInCone(ServerPlayer player, ServerLevel level, ItemStack tool, @Nullable Entity exclude) {
-		var settings = ToolSettings.get(tool);
+		var settings = ToolTier.effective(tool);
 		if (!settings.rangeKill()) {
 			return;
 		}
