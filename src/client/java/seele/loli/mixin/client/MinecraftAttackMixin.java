@@ -18,13 +18,16 @@ import seele.loli.network.RangeKillPayload;
 @Mixin(Minecraft.class)
 public abstract class MinecraftAttackMixin {
 	@Shadow
+	private int missTime;
+	@Shadow
 	public @Nullable LocalPlayer player;
 	@Shadow
 	public @Nullable HitResult hitResult;
 
 	@Inject(method = "startAttack", at = @At("HEAD"))
 	private void loli$rangeKillOnAirClick(CallbackInfoReturnable<Boolean> cir) {
-		if (this.player == null || this.hitResult == null || this.hitResult.getType() != HitResult.Type.MISS) {
+		if (this.missTime > 0 || this.player == null || this.hitResult == null
+				|| this.hitResult.getType() != HitResult.Type.MISS || this.player.isHandsBusy() || this.player.isSpectator()) {
 			return;
 		}
 		var stack = this.player.getMainHandItem();
