@@ -8,7 +8,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import seele.loli.item.ToolTier;
 
-/** 万能工具共用的一击必杀流程。 */
+/** 氪金萝莉共用的一击必杀流程。 */
 public final class Combat {
 	private Combat() {
 	}

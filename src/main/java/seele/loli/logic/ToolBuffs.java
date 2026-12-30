@@ -13,7 +13,7 @@ import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * 玩家在背包任意位置（主背包、快捷栏或副手）携带万能工具时获得的被动效果：
+ * 玩家在背包任意位置（主背包、快捷栏或副手）携带氪金萝莉时获得的被动效果：
  * 免疫一切伤害与死亡、不消耗饥饿值，以及创造模式式的飞行。
  */
 public final class ToolBuffs {
@@ -25,7 +25,7 @@ public final class ToolBuffs {
 	private ToolBuffs() {
 	}
 
-	/** 返回玩家携带的神化（T3）万能工具；没有则返回 null。 */
+	/** 返回玩家携带的神化（T3）氪金萝莉；没有则返回 null。 */
 	public static @Nullable ItemStack findCarriedTool(Player player) {
 		var inventory = player.getInventory();
 		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {

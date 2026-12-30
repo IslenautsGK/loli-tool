@@ -1,6 +1,6 @@
 # Loli Tool
 
-面向 Minecraft 26.4.1 的 Fabric 模组，添加 **氪金萝莉**（万能工具）。
+面向 Minecraft 26.4.1 的 Fabric 模组，添加 **氪金萝莉**。
 
 ## 功能
 

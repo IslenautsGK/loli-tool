@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
-/** 万能工具的递进阶段；每个阶段解锁更多能力。 */
+/** 氪金萝莉的递进阶段；每个阶段解锁更多能力。 */
 public enum ToolTier {
 	/** T0：仅支持单方块瞬间挖掘，无附魔、无被动效果。 */
 	BROKEN(0, 0),

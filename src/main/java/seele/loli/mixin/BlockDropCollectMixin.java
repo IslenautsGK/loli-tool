@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import seele.loli.logic.DropCollector;
 
 /**
- * 万能工具挖掘期间，拦截原版本应生成 ItemEntity 的方块掉落物并改为收集，
+ * 氪金萝莉挖掘期间，拦截原版本应生成 ItemEntity 的方块掉落物并改为收集，
  * 以便 AreaMiner 预先合并后在被挖掘方块处生成合并后的堆叠。
  */
 @Mixin(Block.class)

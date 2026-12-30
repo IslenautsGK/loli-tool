@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
 /**
- * 万能工具的单个物品堆配置，保存在物品堆的 CUSTOM_DATA 组件中，
+ * 氪金萝莉的单个物品堆配置，保存在物品堆的 CUSTOM_DATA 组件中，
  * 因此会随物品一同流转并自动同步到客户端。
  */
 public record ToolSettings(

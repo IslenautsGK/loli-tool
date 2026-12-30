@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 万能工具：按自身阶段挖掘目标方块周围的方块，征服阶段起自带时运 X / 抢夺 X，
+ * 氪金萝莉：按自身阶段挖掘目标方块周围的方块，征服阶段起自带时运 X / 抢夺 X，
  * 觉醒阶段起可切换精准采集，且始终只保留阶段赋予的附魔。
  */
 public class UniversalToolItem extends Item {

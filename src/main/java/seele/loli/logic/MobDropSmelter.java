@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 在当前线程处于激活状态时（即使用万能工具开启击杀自动熔炼击杀生物期间），
+ * 在当前线程处于激活状态时（即使用氪金萝莉开启击杀自动熔炼击杀生物期间），
  * 死亡生物掉落的物品堆会被替换为其熔炼产物。
  */
 public final class MobDropSmelter {

@@ -8,7 +8,7 @@ import seele.loli.LoliTool;
 import seele.loli.item.MiningShape;
 import seele.loli.item.ToolSettings;
 
-/** 客户端 -> 服务端：整体替换手中万能工具的配置。 */
+/** 客户端 -> 服务端：整体替换手中氪金萝莉的配置。 */
 public record UpdateConfigPayload(
 		int range,
 		int shape,

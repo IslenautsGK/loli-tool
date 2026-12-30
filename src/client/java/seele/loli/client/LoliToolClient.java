@@ -145,7 +145,7 @@ public class LoliToolClient implements ClientModInitializer {
 		return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
 	}
 
-	/** 携带的万能工具中最高的夜视 gamma 亮度；均未开启时为 0。 */
+	/** 携带的氪金萝莉中最高的夜视 gamma 亮度；均未开启时为 0。 */
 	private static float findNightVisionGamma(@Nullable LocalPlayer player) {
 		if (player == null) {
 			return 0.0F;

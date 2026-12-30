@@ -10,7 +10,7 @@ import net.minecraft.world.phys.shapes.CubeVoxelShape;
 import org.jspecify.annotations.NonNull;
 
 /**
- * 绘制万能工具实际会挖掘的所有方块所组成整体的线框轮廓。
+ * 绘制氪金萝莉实际会挖掘的所有方块所组成整体的线框轮廓。
  * 方块列表直接复用挖掘时使用的 {@code AreaMiner#findBlocks}，
  * 因此预览与实际结果完全一致（包含形状、仅同类方块过滤、跳过空气与流体）。
  * 所有待挖掘方块会填入同一个离散体素形状，因而只绘制整体形状的外边缘

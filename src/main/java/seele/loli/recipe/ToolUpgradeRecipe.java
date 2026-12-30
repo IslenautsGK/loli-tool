@@ -29,8 +29,8 @@ import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * 有序合成配方，将 {@code from_tier} 阶段的万能工具升级到下一阶段，并保留原有配置与附魔。
- * 配方图案中恰好包含一个万能工具槽位（任意阶段）以及该阶段所需材料；
+ * 有序合成配方，将 {@code from_tier} 阶段的氪金萝莉升级到下一阶段，并保留原有配置与附魔。
+ * 配方图案中恰好包含一个氪金萝莉槽位（任意阶段）以及该阶段所需材料；
  * 匹配时还要求工具当前阶段等于 {@code from_tier}。
  */
 public class ToolUpgradeRecipe extends NormalCraftingRecipe {

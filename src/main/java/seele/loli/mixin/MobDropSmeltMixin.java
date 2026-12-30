@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import seele.loli.logic.MobDropSmelter;
 
 /**
- * 万能工具开启击杀自动熔炼击杀生物期间，在生成掉落物实体之前，
+ * 氪金萝莉开启击杀自动熔炼击杀生物期间，在生成掉落物实体之前，
  * 将死亡生物掉落的物品堆替换为其熔炼产物。
  */
 @Mixin(Entity.class)

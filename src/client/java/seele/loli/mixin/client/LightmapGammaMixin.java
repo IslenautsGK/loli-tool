@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import seele.loli.client.NightVision;
 
 /**
- * 万能工具的夜视开启时，将光照贴图亮度提升到配置的 gamma 值，
+ * 氪金萝莉的夜视开启时，将光照贴图亮度提升到配置的 gamma 值，
  * 效果等同于把原版 gamma 选项设为该值（例如 15）。
  */
 @Mixin(LightmapRenderStateExtractor.class)

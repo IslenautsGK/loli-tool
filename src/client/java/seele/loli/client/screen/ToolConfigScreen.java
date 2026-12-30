@@ -20,7 +20,7 @@ import seele.loli.item.ToolTier;
 import seele.loli.network.UpdateConfigPayload;
 
 /**
- * 万能工具的游戏内配置界面（手持工具时按 G 打开）。
+ * 氪金萝莉的游戏内配置界面（手持工具时按 G 打开）。
  * 当前工具阶段尚未解锁的控件会显示但处于禁用状态。
  */
 public class ToolConfigScreen extends Screen {

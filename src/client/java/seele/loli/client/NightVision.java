@@ -1,6 +1,6 @@
 package seele.loli.client;
 
-/** 由携带的万能工具请求的客户端 gamma 亮度覆盖值（0 表示未启用）。 */
+/** 由携带的氪金萝莉请求的客户端 gamma 亮度覆盖值（0 表示未启用）。 */
 public final class NightVision {
 	private static volatile float gamma;
 
