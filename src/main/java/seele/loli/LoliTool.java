@@ -119,10 +119,6 @@ public class LoliTool implements ModInitializer {
 			if (serverPlayer.isSpectator() || !(entity instanceof LivingEntity target) || !target.isAlive()) {
 				return InteractionResult.PASS;
 			}
-			if (target.skipAttackInteraction(serverPlayer)) {
-				// 例如受友伤保护的玩家：交由原版拒绝此次攻击
-				return InteractionResult.PASS;
-			}
 			if (!ToolTier.getTier(tool).hasCombatAbilities()) {
 				// T0/T1 没有一击必杀或锥形横扫：交由原版攻击流程处理。
 				return InteractionResult.PASS;
@@ -138,9 +134,10 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerPassiveEffects() {
-		// 背包中携带神化（T3）工具：免疫一切伤害与死亡（攻击、虚空、/kill 等）。
+		// 背包中携带神化（T3）工具：绝对防御（免疫伤害与死亡，拦截所有通用致死入口）。
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((var entity, var _, var _) -> ToolBuffs.allowDamage(entity));
-		// 携带神化（T3）工具：不掉饥饿值 + 创造模式式飞行（由 ServerPlayerTickMixin 在每个玩家 tick 应用）。
+		ServerLivingEntityEvents.ALLOW_DEATH.register((var entity, var _, var _) -> ToolBuffs.allowDeath(entity));
+		// 携带神化（T3）工具：不掉饥饿值 + 创造模式式飞行与无敌（由 ServerPlayerTickMixin 在每个玩家 tick 应用）。
 		ServerPlayConnectionEvents.DISCONNECT.register((var listener, var _) -> ToolBuffs.onDisconnect(listener.player));
 	}
 

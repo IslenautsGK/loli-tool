@@ -4,7 +4,12 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"BlockDropCollectMixin",
+		"EntityProtectionMixin",
+		"LivingEntityAccessor",
+		"LivingEntityProtectionMixin",
 		"MobDropSmeltMixin",
+		"PlayerProtectionMixin",
+		"ServerPlayerProtectionMixin",
 		"ServerPlayerTickMixin"
 	],
 	"client": [

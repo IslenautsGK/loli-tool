@@ -15,7 +15,7 @@ public enum ToolTier {
 	AWAKENED(1, 4),
 	/** T2：时运 X / 抢夺 X、一击必杀、范围击杀、击杀自动熔炼与最大 17×17 范围。 */
 	CONQUEROR(2, ToolSettings.MAX_RANGE),
-	/** T3：祝福（免疫伤害、不掉饥饿值、飞行）与夜视。 */
+	/** T3：祝福（绝对防御：免疫伤害与死亡、不掉饥饿值、飞行）与夜视。 */
 	ASCENDED(3, ToolSettings.MAX_RANGE);
 
 	private static final String TAG_TIER = "loli_tool_tier";
@@ -47,7 +47,7 @@ public enum ToolTier {
 		return this == CONQUEROR || this == ASCENDED;
 	}
 
-	/** T3 解锁祝福（免疫伤害、不掉饥饿值、飞行）与夜视。 */
+	/** T3 解锁祝福（绝对防御：免疫伤害与死亡、不掉饥饿值、飞行）与夜视。 */
 	public boolean hasBlessing() {
 		return this == ASCENDED;
 	}

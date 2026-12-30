@@ -4,7 +4,7 @@
   "item.loli-tool.universal_tool.shape": "挖掘形状：%s",
   "item.loli-tool.universal_tool.silk_on": "精准采集：开启",
   "item.loli-tool.universal_tool.silk_off": "精准采集：关闭（时运 %s / 抢夺 %s）",
-  "item.loli-tool.universal_tool.blessing": "携带者：免疫伤害与死亡、不掉饱食度、可飞行",
+  "item.loli-tool.universal_tool.blessing": "携带者：绝对防御（免疫伤害与死亡）、不掉饱食度、可飞行",
   "item.loli-tool.universal_tool.hint_scroll": "按住 Shift 滚动滚轮：调节挖掘范围",
   "item.loli-tool.universal_tool.hint_open": "按 %s：打开配置界面",
   "screen.loli-tool.config": "氪金萝莉配置",

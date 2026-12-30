@@ -35,7 +35,7 @@ public final class RangeKill {
 				eye.x + length, eye.y + length, eye.z + length);
 		var candidates = level.getEntities(player, search,
 				entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator()
-						&& entity != exclude && !living.skipAttackInteraction(player));
+						&& entity != exclude);
 		for (var entity : candidates) {
 			if (entity instanceof LivingEntity living && inCone(eye, look, length, width, living)) {
 				Combat.kill(player, level, living, tool);
