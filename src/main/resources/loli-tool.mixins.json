@@ -6,6 +6,9 @@
 		"BlockDropCollectMixin",
 		"ServerPlayerTickMixin"
 	],
+	"client": [
+		"client.MinecraftAttackMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

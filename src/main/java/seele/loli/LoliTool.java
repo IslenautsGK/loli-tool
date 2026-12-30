@@ -20,12 +20,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -37,7 +35,10 @@ import org.slf4j.LoggerFactory;
 import seele.loli.item.ToolSettings;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.logic.AreaMiner;
+import seele.loli.logic.Combat;
+import seele.loli.logic.RangeKill;
 import seele.loli.logic.ToolBuffs;
+import seele.loli.network.RangeKillPayload;
 import seele.loli.network.UpdateConfigPayload;
 
 public class LoliTool implements ModInitializer {
@@ -140,23 +141,11 @@ public class LoliTool implements ModInitializer {
 				return InteractionResult.PASS;
 			}
 
-			// One-hit kill through the vanilla damage -> death pipeline (loot table, experience,
-			// death message, advancements, death animation...).
-			var source = serverPlayer.damageSources().playerAttack(serverPlayer);
-			target.hurtServer(serverLevel, source, 1.0E9F);
-			if (target.isAlive() && !(target instanceof Player)) {
-				// Damage-immune / damage-capped mobs: a player-attributed genericKill bypasses invulnerability
-				// while still running the normal death routine (loot table with Looting X, experience, ...).
-				var killSource = new DamageSource(serverLevel.damageSources().genericKill().typeHolder(), serverPlayer, serverPlayer);
-				target.hurtServer(serverLevel, killSource, Float.MAX_VALUE);
-				if (target.isAlive()) {
-					target.kill(serverLevel);
-				}
-			}
-
+			// One-hit kill through the vanilla damage -> death pipeline, then sweep the view cone.
+			Combat.kill(serverPlayer, serverLevel, target, tool);
 			serverPlayer.causeFoodExhaustion(0.1F);
 			serverPlayer.resetAttackStrengthTicker();
-			tool.hurtEnemy(target, serverPlayer);
+			RangeKill.killInCone(serverPlayer, serverLevel, tool, target);
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -170,6 +159,7 @@ public class LoliTool implements ModInitializer {
 
 	private static void registerNetworking() {
 		PayloadTypeRegistry.serverboundPlay().register(UpdateConfigPayload.TYPE, UpdateConfigPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(RangeKillPayload.TYPE, RangeKillPayload.STREAM_CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(UpdateConfigPayload.TYPE, (var payload, var context) -> {
 			var player = context.player();
@@ -180,6 +170,20 @@ public class LoliTool implements ModInitializer {
 			ToolSettings.set(stack, payload.toSettings());
 			UniversalToolItem.setSilkTouch(stack, payload.silkTouch(), player.level().registryAccess());
 			player.containerMenu.broadcastChanges();
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(RangeKillPayload.TYPE, (var _, var context) -> {
+			var player = context.player();
+			if (!(player.level() instanceof ServerLevel serverLevel) || player.isSpectator()) {
+				return;
+			}
+			var stack = player.getMainHandItem();
+			if (!(stack.getItem() instanceof UniversalToolItem) || !ToolSettings.get(stack).rangeKill()) {
+				return;
+			}
+			RangeKill.killInCone(player, serverLevel, stack, null);
+			player.resetAttackStrengthTicker();
+			player.causeFoodExhaustion(0.1F);
 		});
 	}
 }

@@ -20,5 +20,8 @@
   "key.category.loli-tool.general": "Loli Tool",
   "hud.loli-tool.status": "Range %s  |  Silk Touch: %s",
   "hud.loli-tool.silk_on": "ON",
-  "hud.loli-tool.silk_off": "OFF"
+  "hud.loli-tool.silk_off": "OFF",
+  "screen.loli-tool.range_kill": "Range Kill",
+  "screen.loli-tool.kill_length": "Kill length: %s blocks",
+  "screen.loli-tool.kill_width": "Kill width: %s blocks"
 }

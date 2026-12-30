@@ -20,5 +20,8 @@
   "key.category.loli-tool.general": "万能工具",
   "hud.loli-tool.status": "范围 %s  |  精准采集：%s",
   "hud.loli-tool.silk_on": "开启",
-  "hud.loli-tool.silk_off": "关闭"
+  "hud.loli-tool.silk_off": "关闭",
+  "screen.loli-tool.range_kill": "范围击杀",
+  "screen.loli-tool.kill_length": "击杀长度：%s 格",
+  "screen.loli-tool.kill_width": "击杀宽度：%s 格"
 }
