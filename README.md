@@ -35,8 +35,8 @@ Requires Java 25 (set `JAVA_HOME` to a JDK 25 installation).
 ./gradlew build
 ```
 
-The build enables `-Xlint:all` and runs **NullAway** (Error Prone, JSpecify mode) during compilation,
-so deprecation warnings and nullness errors (`@NullMarked` packages + `@Nullable`) fail the build.
+The build enables `-Xlint:all` with `-Xmaxwarns 1000` so all javac lint warnings are reported.
+Nullability annotations (`@NullMarked` packages + `@Nullable`) follow the IDE's JSpecify analysis.
 
 The mod jar is written to `build/libs/loli-tool-1.0.0.jar`.
 

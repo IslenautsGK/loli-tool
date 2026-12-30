@@ -34,6 +34,8 @@ public final class AreaMiner {
 	private AreaMiner() {
 	}
 
+	// JDT treats the element type of BlockPos.betweenClosed's legacy Iterable as unknown nullness.
+	@SuppressWarnings("null")
 	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
 		var radius = UniversalToolItem.getRange(tool);
 		// Extend into the block, away from the face that was clicked (e.g. hitting the north face -> go south).
@@ -50,38 +52,36 @@ public final class AreaMiner {
 		var minZ = center.getZ() + (dz == 0 ? -radius : Math.min(0, dz * 2 * radius));
 		var maxZ = center.getZ() + (dz == 0 ? radius : Math.max(0, dz * 2 * radius));
 
+		var min = new BlockPos(minX, minY, minZ);
+		var max = new BlockPos(maxX, maxY, maxZ);
+
 		var drops = new ArrayList<@NonNull ItemStack>();
 		DropCollector.begin(drops);
 		try {
-			for (var x = minX; x <= maxX; x++) {
-				for (var y = minY; y <= maxY; y++) {
-					for (var z = minZ; z <= maxZ; z++) {
-						var p = new BlockPos(x, y, z);
-						if (!level.isInWorldBounds(p)) {
-							continue;
-						}
-						var state = level.getBlockState(p);
-						if (state.isAir() || state.getBlock() instanceof LiquidBlock) {
-							continue;
-						}
+			for (var pos : BlockPos.betweenClosed(min, max)) {
+				if (!level.isInWorldBounds(pos)) {
+					continue;
+				}
+				var state = level.getBlockState(pos);
+				if (state.isAir() || state.getBlock() instanceof LiquidBlock) {
+					continue;
+				}
 
-						var blockEntity = state.hasBlockEntity() ? level.getBlockEntity(p) : null;
-						var block = state.getBlock();
-						var adjusted = block.playerWillDestroy(level, p, state, player);
-						var removed = level.removeBlock(p, false);
-						if (!removed) {
-							continue;
-						}
-						block.destroy(level, p, adjusted);
-						if (player.hasCorrectToolForDrops(adjusted)) {
-							block.playerDestroy(level, player, p, adjusted, blockEntity, tool);
-						}
-						if (Math.abs(x - center.getX()) <= EFFECT_RADIUS
-								&& Math.abs(y - center.getY()) <= EFFECT_RADIUS
-								&& Math.abs(z - center.getZ()) <= EFFECT_RADIUS) {
-							level.levelEvent(player, LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, p, Block.getId(adjusted));
-						}
-					}
+				var blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
+				var block = state.getBlock();
+				var adjusted = block.playerWillDestroy(level, pos, state, player);
+				var removed = level.removeBlock(pos, false);
+				if (!removed) {
+					continue;
+				}
+				block.destroy(level, pos, adjusted);
+				if (player.hasCorrectToolForDrops(adjusted)) {
+					block.playerDestroy(level, player, pos, adjusted, blockEntity, tool);
+				}
+				if (Math.abs(pos.getX() - center.getX()) <= EFFECT_RADIUS
+						&& Math.abs(pos.getY() - center.getY()) <= EFFECT_RADIUS
+						&& Math.abs(pos.getZ() - center.getZ()) <= EFFECT_RADIUS) {
+					level.levelEvent(player, LevelEvent.PARTICLES_AND_SOUND_DESTROY_BLOCK, pos, Block.getId(adjusted));
 				}
 			}
 		} finally {

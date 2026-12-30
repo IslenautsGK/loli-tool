@@ -21,10 +21,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -36,9 +34,6 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.EntityHitResult;
-import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import seele.loli.item.UniversalToolItem;
@@ -131,8 +126,7 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerCombatEvents() {
-		// Explicit parameter types are required here so the @Nullable EntityHitResult matches the callback signature for NullAway.
-		AttackEntityCallback.EVENT.register((Player player, Level level, InteractionHand _, Entity entity, @Nullable EntityHitResult _) -> {
+		AttackEntityCallback.EVENT.register((var player, var level, var _, var entity, var _) -> {
 			if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
 				return InteractionResult.PASS;
 			}
