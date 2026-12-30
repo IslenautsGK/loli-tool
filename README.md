@@ -5,11 +5,15 @@ Fabric mod for Minecraft 26.4.1 that adds the **Universal Tool** (万能工具).
 ## Features
 
 - **Mines every block** — instantly breaks any block, including normally unbreakable ones (bedrock, barriers, command blocks, ...). Fluids (water / lava) are left untouched.
-- **Adjustable mining range** — breaks the targeted block plus a (2r+1)³ cube that starts at the targeted block and extends into the block, away from the face you hit (1×1 up to 17×17, default 3×3), so blocks behind the targeted block are never touched. While looking at a block with the tool, a wireframe box outlines the exact area that one dig will break.
-- **Pre-merged drops at the mined block** — all drops from one mining action are collected, merged into full stacks and spawned at the position of the block you mined (e.g. 125 cobblestone become two stacks instead of 125 item entities), keeping large-area mining smooth.
-- **Fortune X + Looting X, toggleable Silk Touch** — block drops use Fortune X, mob drops use Looting X; press `G` to switch Silk Touch on/off.
-- **One-hit mob kills** — attacking a mob kills it instantly through the normal damage → death pipeline (loot table, experience, death message, advancements, death animation). Damage-immune mobs still die through the normal death routine.
+- **Adjustable mining area** — breaks the targeted block plus a (2r+1)³ area (1×1 up to 17×17, default 3×3) that starts at the targeted block and extends into the block, away from the face you hit, so blocks behind the targeted block are never touched. The configuration screen (opened with `G`) offers three shapes: **Cube** (full cube), **Sphere** (sphere inscribed in the cube) and **Plane** (single layer perpendicular to the hit face). A wireframe outline shows the exact area that one dig will break.
+- **Same-block-only mode** — optionally only mines blocks of the same type as the targeted block inside the area (e.g. target diamond ore to mine only diamond ore).
+- **Auto Smelt** — drops that have a furnace recipe are converted to their smelted result (disabled while Silk Touch is on).
+- **Drops go straight into the inventory** — all drops from one mining action are collected, optionally smelted, merged into full stacks and added to the player's inventory; whatever does not fit spawns at the mined block's position.
+- **Fortune X + Looting X, toggleable Silk Touch** — block drops use Fortune X, mob drops use Looting X; Silk Touch can be switched in the configuration screen.
+- **One-hit mob kills + range kill** — attacking a mob kills it instantly through the normal damage → death pipeline (loot table, experience, death message, advancements, death animation). Damage-immune mobs still die through the normal death routine. With **Range Kill** enabled, left-clicking air or attacking an entity also kills every living entity in a cone in front of the player's view; the cone length and width (end radius) are configurable.
+- **Night Vision** — a toggle with a brightness slider (gamma 0.5–15.0, default 15.0) that brightens the lightmap while the tool is carried, without touching the vanilla gamma option.
 - **Blessing while carried** — carrying the tool anywhere in the inventory (hotbar, main inventory or offhand) makes the player immune to all damage and death (attacks, fall, void, `/kill`, ...), keeps hunger and saturation full, and grants creative-style flight (double-tap jump). Losing the tool revokes the granted flight.
+- **Configuration screen** — press `G` while holding the tool to toggle Silk Touch, adjust mining range and shape, Auto Smelt, same-block-only, Range Kill (with length/width sliders) and Night Vision (with gamma slider). All settings are stored on the item stack.
 - **Creative tab + crafting recipe** — appears in the *Tools & Utilities* and *Combat* creative tabs, and can be crafted:
 
 ```
@@ -22,10 +26,11 @@ Gold Block  Nether Star  Gold Block
 
 | Action | Key |
 | --- | --- |
+| Open configuration screen | `G` (rebindable in Controls → Loli Tool) |
 | Adjust mining range | Hold `Shift` + mouse wheel (while holding the tool) |
-| Toggle Silk Touch | `G` (rebindable in Controls → Loli Tool) |
+| Range kill | Left-click air or attack an entity (while Range Kill is enabled) |
 
-A status line above the hotbar shows the current range and Silk Touch state while the tool is held.
+Two status lines above the hotbar show the full configuration (range, shape, Silk Touch, Auto Smelt, same-block-only, Range Kill, Night Vision) while the tool is held.
 
 ## Build
 

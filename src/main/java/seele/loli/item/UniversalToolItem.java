@@ -12,8 +12,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Universal tool: mines every block in an adjustable area around the targeted block,
- * drops everything at the player's feet, carries Fortune X and a toggleable Silk Touch.
+ * Universal tool: mines every block in the configured area around the targeted block, puts the
+ * drops into the player's inventory, carries Fortune X / Looting X and a toggleable Silk Touch.
  */
 public class UniversalToolItem extends Item {
 	public static final int FORTUNE_LEVEL = 10;
