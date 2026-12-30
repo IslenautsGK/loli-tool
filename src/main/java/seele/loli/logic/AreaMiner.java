@@ -30,7 +30,8 @@ import seele.loli.item.UniversalToolItem;
  * Follows the vanilla destruction sequence per block (playerWillDestroy -> removeBlock -> destroy ->
  * playerDestroy) so loot tables, enchantments (Fortune / Silk Touch), block entities, experience
  * and block-specific behaviour all work as usual. All drops are collected, optionally smelted,
- * pre-merged into full stacks and spawned at the targeted block's position.
+ * pre-merged into full stacks and put straight into the player's inventory (overflow spawns at
+ * the targeted block's position).
  */
 public final class AreaMiner {
 	/** Blocks within this Chebyshev distance from the centre also send break particles/sound. */
@@ -137,7 +138,7 @@ public final class AreaMiner {
 		}
 		// Silk Touch keeps blocks as-is, so auto smelting only applies while Silk Touch is off.
 		var finalDrops = settings.autoSmelt() && !UniversalToolItem.hasSilkTouch(tool) ? smeltDrops(level, drops) : drops;
-		spawnMergedDrops(level, center, finalDrops);
+		giveDrops(player, level, center, finalDrops);
 	}
 
 	/** Replaces every drop that has a smelting recipe with its smelted result (input count preserved). */
@@ -163,11 +164,34 @@ public final class AreaMiner {
 		return smelted;
 	}
 
-	/** Pre-merges identical drops into full stacks, then spawns them at the mined block's position. */
-	private static void spawnMergedDrops(ServerLevel level, BlockPos pos, List<@NonNull ItemStack> drops) {
-		if (drops.isEmpty()) {
+	/**
+	 * Pre-merges identical drops into full stacks, puts them straight into the player's inventory
+	 * and spawns whatever does not fit at the mined block's position.
+	 */
+	private static void giveDrops(ServerPlayer player, ServerLevel level, BlockPos pos, List<@NonNull ItemStack> drops) {
+		var merged = mergeDrops(drops);
+		if (merged.isEmpty()) {
 			return;
 		}
+		var random = level.getRandom();
+		var halfHeight = EntityTypes.ITEM.getHeight() / 2.0;
+		for (var stack : merged) {
+			// Inventory.add shrinks the stack in place, leaving only the part that did not fit.
+			player.addItem(stack);
+			if (stack.isEmpty()) {
+				continue;
+			}
+			var x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
+			var y = pos.getY() + 0.5 - halfHeight + (random.nextDouble() - 0.5) * 0.5;
+			var z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
+			var itemEntity = new ItemEntity(level, x, y, z, stack);
+			itemEntity.setDefaultPickUpDelay();
+			level.addFreshEntity(itemEntity);
+		}
+	}
+
+	/** Merges identical drops into full stacks (respecting each item's max stack size). */
+	private static List<@NonNull ItemStack> mergeDrops(List<@NonNull ItemStack> drops) {
 		var merged = new ArrayList<@NonNull ItemStack>();
 		for (var drop : drops) {
 			if (drop.isEmpty()) {
@@ -196,17 +220,7 @@ public final class AreaMiner {
 				remaining -= take;
 			}
 		}
-
-		var random = level.getRandom();
-		var halfHeight = EntityTypes.ITEM.getHeight() / 2.0;
-		for (var stack : merged) {
-			var x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
-			var y = pos.getY() + 0.5 - halfHeight + (random.nextDouble() - 0.5) * 0.5;
-			var z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
-			var itemEntity = new ItemEntity(level, x, y, z, stack);
-			itemEntity.setDefaultPickUpDelay();
-			level.addFreshEntity(itemEntity);
-		}
+		return merged;
 	}
 
 	private static int maxStackSize(ItemStack stack) {
