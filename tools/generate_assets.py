@@ -148,12 +148,16 @@ def render_item(size: int = 512, ss: int = 3) -> Image.Image:
 
 
 def render_emblem(size: int, ink, color_src, pad_ratio: float = 0.0) -> Image.Image:
-    """透明底上的彩色线稿徽记（圆环 + 六芒星 + 内部符号），边缘抗锯齿。"""
+    """透明底上的彩色线稿徽记（圆环 + 六芒星 + 内部符号），边缘抗锯齿。
+
+    pad_ratio 为四周留白占线稿边长的比例，可为负（留白，避免圆环贴边被裁或发光被切）。
+    """
     ss = 3
     n = size * ss
     axis = (np.arange(n, dtype=np.float32) + 0.5) / n * (900.0 * (1.0 - 2 * pad_ratio)) + 900.0 * pad_ratio
     x, y = np.meshgrid(axis, axis)
-    ink_a = bilinear(ink[..., None], x, y)[..., 0]
+    inside_art = (x >= 0) & (x < 900) & (y >= 0) & (y < 900)  # 线稿外为空白，不能按边缘像素延伸
+    ink_a = bilinear(ink[..., None], x, y)[..., 0] * inside_art
     ink_a = ink_a.reshape(size, ss, size, ss).mean((1, 3))
     out_axis = (np.arange(size, dtype=np.float32) + 0.5) / size * (900.0 * (1.0 - 2 * pad_ratio)) + 900.0 * pad_ratio
     ox, oy = np.meshgrid(out_axis, out_axis)
@@ -168,9 +172,9 @@ def render_icon(size: int = 512) -> Image.Image:
     s = size
     canvas = Image.new("RGBA", (s, s), (0, 0, 0, 0))
 
-    # 徽记（含外发光）
+    # 徽记（含外发光）；负留白让圆环四周留出空隙，不被画布边界裁掉
     emb_size = int(s * 0.70)
-    emblem = render_emblem(emb_size, ink, color_src, pad_ratio=0.012)
+    emblem = render_emblem(emb_size, ink, color_src, pad_ratio=-0.035)
     ex = (s - emb_size) // 2
     ey = int(s * 0.035)
     halo = Image.new("RGBA", (s, s), (0, 0, 0, 0))
