@@ -26,6 +26,21 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
+// The VS Code Java (Buildship) classpath references every source set's resource output dir.
+// When src/client/resources is empty, processClientResources is NO-SOURCE and never creates
+// build/resources/client, which makes the IDE report a missing library and refuse to build.
+def ensureClientResourcesDir = tasks.register("ensureClientResourcesDir") {
+	def outputDir = layout.buildDirectory.dir("resources/client")
+	outputs.dir(outputDir)
+	doLast {
+		outputDir.get().asFile.mkdirs()
+	}
+}
+
+tasks.named("processClientResources") {
+	dependsOn(ensureClientResourcesDir)
+}
+
 processResources {
 	def version = project.version
 	inputs.property "version", version
