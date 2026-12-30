@@ -18,15 +18,16 @@ import net.minecraft.world.phys.BlockHitResult;
 import seele.loli.LoliTool;
 import seele.loli.client.hud.ToolHudElement;
 import seele.loli.client.render.AreaOutlineRenderer;
+import seele.loli.client.screen.ToolConfigScreen;
+import seele.loli.item.ToolSettings;
 import seele.loli.item.UniversalToolItem;
-import seele.loli.network.AdjustRangePayload;
-import seele.loli.network.ToggleSilkPayload;
+import seele.loli.network.UpdateConfigPayload;
 
 public class LoliToolClient implements ClientModInitializer {
 	public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(LoliTool.id("general"));
 
-	public static final KeyMapping TOGGLE_SILK = KeyMappingHelper.registerKeyMapping(
-			new KeyMapping("key.loli-tool.toggle_silk", InputConstants.KEY_G, CATEGORY));
+	public static final KeyMapping OPEN_CONFIG = KeyMappingHelper.registerKeyMapping(
+			new KeyMapping("key.loli-tool.open_config", InputConstants.KEY_G, CATEGORY));
 
 	@Override
 	public void onInitializeClient() {
@@ -40,29 +41,33 @@ public class LoliToolClient implements ClientModInitializer {
 			if (!(stack.getItem() instanceof UniversalToolItem) || !isShiftDown()) {
 				return true;
 			}
-			var current = UniversalToolItem.getRange(stack);
+			var current = ToolSettings.get(stack);
 			var delta = yOffset > 0.0D ? 1 : -1;
-			var next = Math.clamp(current + delta, 0, UniversalToolItem.MAX_RADIUS);
-			if (next != current) {
-				ClientPlayNetworking.send(new AdjustRangePayload(delta));
+			var next = current.withRange(Math.clamp(current.range() + delta, ToolSettings.MIN_RANGE, ToolSettings.MAX_RANGE));
+			if (!next.equals(current)) {
+				ClientPlayNetworking.send(UpdateConfigPayload.of(next, UniversalToolItem.hasSilkTouch(stack)));
 			}
 			return false;
 		});
 
-		// Toggle Silk Touch with a key press.
+		// Open the configuration screen with a key press while holding the tool.
 		ClientTickEvents.END_CLIENT_TICK.register((var client) -> {
-			while (TOGGLE_SILK.consumeClick()) {
-				if (client.player != null && client.player.getMainHandItem().getItem() instanceof UniversalToolItem) {
-					ClientPlayNetworking.send(ToggleSilkPayload.INSTANCE);
+			while (OPEN_CONFIG.consumeClick()) {
+				var player = client.player;
+				if (client.gui.screen() == null && player != null
+						&& player.getMainHandItem().getItem() instanceof UniversalToolItem) {
+					var stack = player.getMainHandItem();
+					client.gui.setScreen(new ToolConfigScreen(ToolSettings.get(stack), UniversalToolItem.hasSilkTouch(stack)));
 				}
 			}
 		});
 
-		// Tooltip: current range / Silk Touch state + hints with the actually bound keys.
+		// Tooltip: current range / shape / Silk Touch state + hints with the actually bound keys.
 		ItemTooltipCallback.EVENT.register((var stack, var _, var _, var lines) -> {
 			if (stack.getItem() instanceof UniversalToolItem) {
-				var side = UniversalToolItem.getRange(stack) * 2 + 1;
-				lines.add(Component.translatable("item.loli-tool.universal_tool.range", side, side).withStyle(ChatFormatting.AQUA));
+				var settings = ToolSettings.get(stack);
+				lines.add(Component.translatable("item.loli-tool.universal_tool.range", settings.side(), settings.side()).withStyle(ChatFormatting.AQUA));
+				lines.add(Component.translatable("item.loli-tool.universal_tool.shape", settings.shape().displayName()).withStyle(ChatFormatting.AQUA));
 				if (UniversalToolItem.hasSilkTouch(stack)) {
 					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_on").withStyle(ChatFormatting.GREEN));
 				} else {
@@ -71,8 +76,8 @@ public class LoliToolClient implements ClientModInitializer {
 				}
 				lines.add(Component.translatable("item.loli-tool.universal_tool.blessing").withStyle(ChatFormatting.LIGHT_PURPLE));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_scroll").withStyle(ChatFormatting.DARK_GRAY));
-				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_toggle",
-						TOGGLE_SILK.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.DARK_GRAY));
+				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_open",
+						OPEN_CONFIG.getTranslatedKeyMessage().copy().withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.DARK_GRAY));
 			}
 		});
 
@@ -90,10 +95,10 @@ public class LoliToolClient implements ClientModInitializer {
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return true;
 			}
-			var range = UniversalToolItem.getRange(stack);
-			if (range > 0 && client.hitResult instanceof BlockHitResult blockHit) {
+			var settings = ToolSettings.get(stack);
+			if (settings.range() > 0 && client.hitResult instanceof BlockHitResult blockHit) {
 				var target = outlineState.pos();
-				AreaOutlineRenderer.submit(context, target, range, blockHit.getDirection());
+				AreaOutlineRenderer.submit(context, target, settings, blockHit.getDirection());
 			}
 			return true;
 		});

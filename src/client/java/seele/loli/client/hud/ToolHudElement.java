@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import seele.loli.item.ToolSettings;
 import seele.loli.item.UniversalToolItem;
 
 /** Shows the current mining range and Silk Touch state above the hotbar while holding the tool. */
@@ -21,7 +22,7 @@ public class ToolHudElement implements HudElement {
 			return;
 		}
 
-		var side = UniversalToolItem.getRange(stack) * 2 + 1;
+		var side = ToolSettings.get(stack).side();
 		var silk = UniversalToolItem.hasSilkTouch(stack);
 		var line = Component.translatable("hud.loli-tool.status",
 				Component.literal(side + "×" + side).withStyle(ChatFormatting.AQUA),

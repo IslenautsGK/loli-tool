@@ -11,25 +11,33 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.LiquidBlock;
 import org.jspecify.annotations.NonNull;
+import seele.loli.item.MiningShape;
+import seele.loli.item.ToolSettings;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * Breaks the targeted block plus every block in the cube of side (2 * range + 1) that starts at
- * the targeted block and extends into the block, away from the face that was hit (opposite of the
+ * Breaks every block of the configured mining area around the targeted block. The area is anchored
+ * at the targeted block and extends into the block, away from the face that was hit (opposite of the
  * clicked face), so blocks behind the targeted block / the player are never touched.
  * Follows the vanilla destruction sequence per block (playerWillDestroy -> removeBlock -> destroy ->
  * playerDestroy) so loot tables, enchantments (Fortune / Silk Touch), block entities, experience
- * and block-specific behaviour all work as usual. All drops are collected, pre-merged into full
- * stacks and spawned at the targeted block's position.
+ * and block-specific behaviour all work as usual. All drops are collected, optionally smelted,
+ * pre-merged into full stacks and spawned at the targeted block's position.
  */
 public final class AreaMiner {
 	/** Blocks within this Chebyshev distance from the centre also send break particles/sound. */
 	private static final int EFFECT_RADIUS = 2;
 	private static final int DEFAULT_MAX_STACK_SIZE = 64;
+	private static final RecipeManager.CachedCheck<SingleRecipeInput, SmeltingRecipe> SMELTING =
+			RecipeManager.createCheck(RecipeType.SMELTING);
 
 	private AreaMiner() {
 	}
@@ -37,20 +45,52 @@ public final class AreaMiner {
 	// JDT treats BlockPos.betweenClosed's Iterable<BlockPos> element as legacy (unknown nullness).
 	@SuppressWarnings("null")
 	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
-		var radius = UniversalToolItem.getRange(tool);
+		var settings = ToolSettings.get(tool);
+		var radius = settings.range();
+		var shape = settings.shape();
 		// Extend into the block, away from the face that was clicked (e.g. hitting the north face -> go south).
 		var forward = hitFace.getOpposite();
 		var dx = forward.getStepX();
 		var dy = forward.getStepY();
 		var dz = forward.getStepZ();
-		// The cube is anchored at the targeted block: it extends 2*radius blocks into the block along the
-		// hit-face normal and +/-radius blocks sideways/vertically, so nothing behind the target is mined.
-		var minX = center.getX() + (dx == 0 ? -radius : Math.min(0, dx * 2 * radius));
-		var maxX = center.getX() + (dx == 0 ? radius : Math.max(0, dx * 2 * radius));
-		var minY = center.getY() + (dy == 0 ? -radius : Math.min(0, dy * 2 * radius));
-		var maxY = center.getY() + (dy == 0 ? radius : Math.max(0, dy * 2 * radius));
-		var minZ = center.getZ() + (dz == 0 ? -radius : Math.min(0, dz * 2 * radius));
-		var maxZ = center.getZ() + (dz == 0 ? radius : Math.max(0, dz * 2 * radius));
+		// PLANE only mines the single layer at the targeted block; CUBE and SPHERE extend 2*radius into the block.
+		var forwardExtent = shape == MiningShape.PLANE ? 0 : 2 * radius;
+
+		// Bounding box of the mining area: 0..forwardExtent along the hit direction, +/-radius sideways/vertically.
+		int minX;
+		int maxX;
+		int minY;
+		int maxY;
+		int minZ;
+		int maxZ;
+		if (dx != 0) {
+			minX = center.getX() + Math.min(0, dx * forwardExtent);
+			maxX = center.getX() + Math.max(0, dx * forwardExtent);
+			minY = center.getY() - radius;
+			maxY = center.getY() + radius;
+			minZ = center.getZ() - radius;
+			maxZ = center.getZ() + radius;
+		} else if (dy != 0) {
+			minX = center.getX() - radius;
+			maxX = center.getX() + radius;
+			minY = center.getY() + Math.min(0, dy * forwardExtent);
+			maxY = center.getY() + Math.max(0, dy * forwardExtent);
+			minZ = center.getZ() - radius;
+			maxZ = center.getZ() + radius;
+		} else {
+			minX = center.getX() - radius;
+			maxX = center.getX() + radius;
+			minY = center.getY() - radius;
+			maxY = center.getY() + radius;
+			minZ = center.getZ() + Math.min(0, dz * forwardExtent);
+			maxZ = center.getZ() + Math.max(0, dz * forwardExtent);
+		}
+		// SPHERE: sphere of radius r centred r blocks inside the hit face (inscribed in the cube).
+		var sphereX = center.getX() + dx * radius;
+		var sphereY = center.getY() + dy * radius;
+		var sphereZ = center.getZ() + dz * radius;
+		var sphereRadiusSqr = radius * radius;
+		var targetBlock = level.getBlockState(center).getBlock();
 
 		var drops = new ArrayList<@NonNull ItemStack>();
 		DropCollector.begin(drops);
@@ -59,8 +99,19 @@ public final class AreaMiner {
 				if (!level.isInWorldBounds(pos)) {
 					continue;
 				}
+				if (shape == MiningShape.SPHERE) {
+					var sx = pos.getX() - sphereX;
+					var sy = pos.getY() - sphereY;
+					var sz = pos.getZ() - sphereZ;
+					if (sx * sx + sy * sy + sz * sz > sphereRadiusSqr) {
+						continue;
+					}
+				}
 				var state = level.getBlockState(pos);
 				if (state.isAir() || state.getBlock() instanceof LiquidBlock) {
+					continue;
+				}
+				if (settings.sameBlockOnly() && state.getBlock() != targetBlock) {
 					continue;
 				}
 
@@ -84,7 +135,32 @@ public final class AreaMiner {
 		} finally {
 			DropCollector.end();
 		}
-		spawnMergedDrops(level, center, drops);
+		// Silk Touch keeps blocks as-is, so auto smelting only applies while Silk Touch is off.
+		var finalDrops = settings.autoSmelt() && !UniversalToolItem.hasSilkTouch(tool) ? smeltDrops(level, drops) : drops;
+		spawnMergedDrops(level, center, finalDrops);
+	}
+
+	/** Replaces every drop that has a smelting recipe with its smelted result (input count preserved). */
+	private static List<@NonNull ItemStack> smeltDrops(ServerLevel level, List<@NonNull ItemStack> drops) {
+		var smelted = new ArrayList<@NonNull ItemStack>(drops.size());
+		for (var drop : drops) {
+			if (drop.isEmpty()) {
+				continue;
+			}
+			var input = new SingleRecipeInput(drop);
+			var recipe = SMELTING.getRecipeFor(input, level);
+			if (recipe.isEmpty()) {
+				smelted.add(drop);
+				continue;
+			}
+			var result = recipe.get().value().assemble(input);
+			if (result.isEmpty()) {
+				smelted.add(drop);
+				continue;
+			}
+			smelted.add(result.copyWithCount(result.getCount() * drop.getCount()));
+		}
+		return smelted;
 	}
 
 	/** Pre-merges identical drops into full stacks, then spawns them at the mined block's position. */

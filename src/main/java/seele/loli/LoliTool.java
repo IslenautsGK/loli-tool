@@ -10,13 +10,11 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -36,11 +34,11 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import seele.loli.item.ToolSettings;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.logic.AreaMiner;
 import seele.loli.logic.ToolBuffs;
-import seele.loli.network.AdjustRangePayload;
-import seele.loli.network.ToggleSilkPayload;
+import seele.loli.network.UpdateConfigPayload;
 
 public class LoliTool implements ModInitializer {
 	public static final String MOD_ID = "loli-tool";
@@ -171,35 +169,16 @@ public class LoliTool implements ModInitializer {
 	}
 
 	private static void registerNetworking() {
-		PayloadTypeRegistry.serverboundPlay().register(AdjustRangePayload.TYPE, AdjustRangePayload.STREAM_CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(ToggleSilkPayload.TYPE, ToggleSilkPayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(UpdateConfigPayload.TYPE, UpdateConfigPayload.STREAM_CODEC);
 
-		ServerPlayNetworking.registerGlobalReceiver(AdjustRangePayload.TYPE, (var payload, var context) -> {
+		ServerPlayNetworking.registerGlobalReceiver(UpdateConfigPayload.TYPE, (var payload, var context) -> {
 			var player = context.player();
 			var stack = player.getMainHandItem();
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return;
 			}
-			var current = UniversalToolItem.getRange(stack);
-			var next = Math.clamp(current + payload.delta(), 0, UniversalToolItem.MAX_RADIUS);
-			if (next == current) {
-				return;
-			}
-			UniversalToolItem.setRange(stack, next);
-			var side = next * 2 + 1;
-			player.sendOverlayMessage(Component.translatable("message.loli-tool.range", side, side).withStyle(ChatFormatting.LIGHT_PURPLE));
-			player.containerMenu.broadcastChanges();
-		});
-
-		ServerPlayNetworking.registerGlobalReceiver(ToggleSilkPayload.TYPE, (var _, var context) -> {
-			var player = context.player();
-			var stack = player.getMainHandItem();
-			if (!(stack.getItem() instanceof UniversalToolItem)) {
-				return;
-			}
-			var silk = UniversalToolItem.toggleSilkTouch(stack, player.level().registryAccess());
-			player.sendOverlayMessage(Component.translatable(silk ? "message.loli-tool.silk_on" : "message.loli-tool.silk_off")
-					.withStyle(silk ? ChatFormatting.AQUA : ChatFormatting.GOLD));
+			ToolSettings.set(stack, payload.toSettings());
+			UniversalToolItem.setSilkTouch(stack, payload.silkTouch(), player.level().registryAccess());
 			player.containerMenu.broadcastChanges();
 		});
 	}
