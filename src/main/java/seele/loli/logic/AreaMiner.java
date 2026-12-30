@@ -53,7 +53,7 @@ public final class AreaMiner {
 	 */
 	// JDT treats BlockPos.betweenClosed's Iterable<BlockPos> element as legacy (unknown nullness).
 	@SuppressWarnings("null")
-	public static List<BlockPos> findBlocks(Level level, BlockPos center, ToolSettings settings, Direction hitFace) {
+	public static List<@NonNull BlockPos> findBlocks(Level level, BlockPos center, ToolSettings settings, Direction hitFace) {
 		var radius = settings.range();
 		var shape = settings.shape();
 		// Extend into the block, away from the face that was clicked (e.g. hitting the north face -> go south).
@@ -100,7 +100,7 @@ public final class AreaMiner {
 		var sphereRadiusSqr = radius * radius;
 		var targetBlock = level.getBlockState(center).getBlock();
 
-		var blocks = new ArrayList<BlockPos>();
+		var blocks = new ArrayList<@NonNull BlockPos>();
 		for (var pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
 			if (!level.isInWorldBounds(pos)) {
 				continue;

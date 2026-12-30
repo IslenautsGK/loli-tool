@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.shapes.Shapes;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Draws the wireframe outline of every block that the universal tool will actually mine. The block
@@ -21,7 +22,7 @@ public final class AreaOutlineRenderer {
 	private AreaOutlineRenderer() {
 	}
 
-	public static void submit(LevelSubmitContext context, Level level, List<BlockPos> blocks, BlockPos center) {
+	public static void submit(LevelSubmitContext context, Level level, List<@NonNull BlockPos> blocks, BlockPos center) {
 		if (blocks.isEmpty()) {
 			return;
 		}

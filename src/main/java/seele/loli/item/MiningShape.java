@@ -16,10 +16,9 @@ public enum MiningShape {
 	/** Single (2r+1) x (2r+1) layer at the targeted block, perpendicular to the hit face. */
 	PLANE;
 
-	private static final MiningShape[] VALUES = values();
-
 	public static MiningShape byId(int id) {
-		return VALUES[Math.clamp(id, 0, VALUES.length - 1)];
+		var values = values();
+		return values[Math.clamp(id, 0, values.length - 1)];
 	}
 
 	public Component displayName() {

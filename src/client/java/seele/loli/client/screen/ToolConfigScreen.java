@@ -3,7 +3,6 @@ package seele.loli.client.screen;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleConsumer;
-import java.util.function.DoubleFunction;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -39,7 +38,10 @@ public class ToolConfigScreen extends Screen {
 		this.silkTouch = silkTouch;
 	}
 
+	// JDT treats Minecraft's legacy generic type parameters (CycleButton values, Function method reference,
+	// wildcard Builder return) as unknown nullness; every value passed here is non-null.
 	@Override
+	@SuppressWarnings("null")
 	protected void init() {
 		super.init();
 		var leftX = (this.width - (COLUMN_WIDTH * 2 + COLUMN_GAP)) / 2;
@@ -101,7 +103,7 @@ public class ToolConfigScreen extends Screen {
 		this.addRenderableWidget(this.killWidthSlider);
 
 		var doneY = Math.min(this.height - 28, TOP + ROW_HEIGHT * leftRow + 6);
-		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
+		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, _ -> this.onClose())
 				.bounds((this.width - 150) / 2, doneY, 150, WIDGET_HEIGHT)
 				.build());
 	}
@@ -158,15 +160,21 @@ public class ToolConfigScreen extends Screen {
 		return true;
 	}
 
+	/** Builds the label of a slider from its current value. */
+	@FunctionalInterface
+	private interface LabelFactory {
+		Component create(double value);
+	}
+
 	/** Slider mapping its 0..1 position to a [min, max] value and reporting changes. */
 	private static final class ValueSlider extends AbstractSliderButton {
 		private final double min;
 		private final double max;
-		private final DoubleFunction<Component> label;
+		private final LabelFactory label;
 		private final DoubleConsumer onChange;
 
 		ValueSlider(int x, int y, int width, int height, double min, double max, double initial,
-				DoubleFunction<Component> label, DoubleConsumer onChange) {
+				LabelFactory label, DoubleConsumer onChange) {
 			super(x, y, width, height, Component.empty(), (initial - min) / (max - min));
 			this.min = min;
 			this.max = max;
@@ -181,7 +189,7 @@ public class ToolConfigScreen extends Screen {
 
 		@Override
 		protected void updateMessage() {
-			this.setMessage(this.label.apply(this.actualValue()));
+			this.setMessage(this.label.create(this.actualValue()));
 		}
 
 		@Override
