@@ -15,6 +15,7 @@ import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -43,10 +44,16 @@ public final class AreaMiner {
 	private AreaMiner() {
 	}
 
+	/**
+	 * Returns the blocks one dig will break with the given settings, in iteration order: the
+	 * configured shape anchored at the targeted block and extending into the block, away from the
+	 * hit face, skipping out-of-world positions, air, fluids and (with same-block-only) blocks of
+	 * other types. Shared by the actual mining and the client-side outline preview so the preview
+	 * always matches what will really be mined.
+	 */
 	// JDT treats BlockPos.betweenClosed's Iterable<BlockPos> element as legacy (unknown nullness).
 	@SuppressWarnings("null")
-	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
-		var settings = ToolSettings.get(tool);
+	public static List<BlockPos> findBlocks(Level level, BlockPos center, ToolSettings settings, Direction hitFace) {
 		var radius = settings.range();
 		var shape = settings.shape();
 		// Extend into the block, away from the face that was clicked (e.g. hitting the north face -> go south).
@@ -93,29 +100,40 @@ public final class AreaMiner {
 		var sphereRadiusSqr = radius * radius;
 		var targetBlock = level.getBlockState(center).getBlock();
 
+		var blocks = new ArrayList<BlockPos>();
+		for (var pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+			if (!level.isInWorldBounds(pos)) {
+				continue;
+			}
+			if (shape == MiningShape.SPHERE) {
+				var sx = pos.getX() - sphereX;
+				var sy = pos.getY() - sphereY;
+				var sz = pos.getZ() - sphereZ;
+				if (sx * sx + sy * sy + sz * sz > sphereRadiusSqr) {
+					continue;
+				}
+			}
+			var state = level.getBlockState(pos);
+			if (state.isAir() || state.getBlock() instanceof LiquidBlock) {
+				continue;
+			}
+			if (settings.sameBlockOnly() && state.getBlock() != targetBlock) {
+				continue;
+			}
+			// betweenClosed reuses one mutable cursor, so keep an immutable copy.
+			blocks.add(pos.immutable());
+		}
+		return blocks;
+	}
+
+	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
+		var settings = ToolSettings.get(tool);
+		var blocks = findBlocks(level, center, settings, hitFace);
 		var drops = new ArrayList<@NonNull ItemStack>();
 		DropCollector.begin(drops);
 		try {
-			for (var pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-				if (!level.isInWorldBounds(pos)) {
-					continue;
-				}
-				if (shape == MiningShape.SPHERE) {
-					var sx = pos.getX() - sphereX;
-					var sy = pos.getY() - sphereY;
-					var sz = pos.getZ() - sphereZ;
-					if (sx * sx + sy * sy + sz * sz > sphereRadiusSqr) {
-						continue;
-					}
-				}
+			for (var pos : blocks) {
 				var state = level.getBlockState(pos);
-				if (state.isAir() || state.getBlock() instanceof LiquidBlock) {
-					continue;
-				}
-				if (settings.sameBlockOnly() && state.getBlock() != targetBlock) {
-					continue;
-				}
-
 				var blockEntity = state.hasBlockEntity() ? level.getBlockEntity(pos) : null;
 				var block = state.getBlock();
 				var adjusted = block.playerWillDestroy(level, pos, state, player);

@@ -25,6 +25,7 @@ import seele.loli.client.render.AreaOutlineRenderer;
 import seele.loli.client.screen.ToolConfigScreen;
 import seele.loli.item.ToolSettings;
 import seele.loli.item.UniversalToolItem;
+import seele.loli.logic.AreaMiner;
 import seele.loli.network.UpdateConfigPayload;
 
 public class LoliToolClient implements ClientModInitializer {
@@ -117,10 +118,15 @@ public class LoliToolClient implements ClientModInitializer {
 			if (!(stack.getItem() instanceof UniversalToolItem)) {
 				return true;
 			}
+			var level = client.level;
+			if (level == null) {
+				return true;
+			}
 			var settings = ToolSettings.get(stack);
 			if (settings.range() > 0 && client.hitResult instanceof BlockHitResult blockHit) {
 				var target = outlineState.pos();
-				AreaOutlineRenderer.submit(context, target, settings, blockHit.getDirection());
+				var blocks = AreaMiner.findBlocks(level, target, settings, blockHit.getDirection());
+				AreaOutlineRenderer.submit(context, level, blocks, target);
 			}
 			return true;
 		});
