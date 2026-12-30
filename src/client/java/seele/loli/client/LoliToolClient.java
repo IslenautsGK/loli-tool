@@ -1,6 +1,8 @@
 package seele.loli.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import java.util.Locale;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -66,10 +68,12 @@ public class LoliToolClient implements ClientModInitializer {
 			NightVision.set(findNightVisionGamma(client.player));
 		});
 
-		// Tooltip: current range / shape / Silk Touch state + hints with the actually bound keys.
+		// Tooltip: full configuration summary + hints with the actually bound keys.
 		ItemTooltipCallback.EVENT.register((var stack, var _, var _, var lines) -> {
 			if (stack.getItem() instanceof UniversalToolItem) {
 				var settings = ToolSettings.get(stack);
+				var on = Component.translatable("hud.loli-tool.on").withStyle(ChatFormatting.GREEN);
+				var off = Component.translatable("hud.loli-tool.off").withStyle(ChatFormatting.GRAY);
 				lines.add(Component.translatable("item.loli-tool.universal_tool.range", settings.side(), settings.side()).withStyle(ChatFormatting.AQUA));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.shape", settings.shape().displayName()).withStyle(ChatFormatting.AQUA));
 				if (UniversalToolItem.hasSilkTouch(stack)) {
@@ -78,6 +82,20 @@ public class LoliToolClient implements ClientModInitializer {
 					lines.add(Component.translatable("item.loli-tool.universal_tool.silk_off",
 							roman(UniversalToolItem.FORTUNE_LEVEL), roman(UniversalToolItem.LOOTING_LEVEL)).withStyle(ChatFormatting.GOLD));
 				}
+				lines.add(Component.translatable("item.loli-tool.universal_tool.auto_smelt",
+						settings.autoSmelt() ? on : off).withStyle(ChatFormatting.AQUA));
+				lines.add(Component.translatable("item.loli-tool.universal_tool.same_block",
+						settings.sameBlockOnly() ? on : off).withStyle(ChatFormatting.AQUA));
+				lines.add(Component.translatable("item.loli-tool.universal_tool.range_kill",
+						settings.rangeKill()
+								? Component.translatable("item.loli-tool.universal_tool.range_kill_on",
+										settings.killLength(), settings.killWidth()).withStyle(ChatFormatting.GREEN)
+								: off).withStyle(ChatFormatting.AQUA));
+				lines.add(Component.translatable("item.loli-tool.universal_tool.night_vision",
+						settings.nightVision()
+								? Component.translatable("item.loli-tool.universal_tool.night_vision_on",
+										String.format(Locale.ROOT, "%.1f", settings.gamma())).withStyle(ChatFormatting.GREEN)
+								: off).withStyle(ChatFormatting.AQUA));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.blessing").withStyle(ChatFormatting.LIGHT_PURPLE));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_scroll").withStyle(ChatFormatting.DARK_GRAY));
 				lines.add(Component.translatable("item.loli-tool.universal_tool.hint_open",
@@ -85,7 +103,7 @@ public class LoliToolClient implements ClientModInitializer {
 			}
 		});
 
-		// Small status line above the hotbar while holding the tool.
+		// Detailed status lines above the hotbar while holding the tool.
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LoliTool.id("tool_hud"), new ToolHudElement());
 
 		// Wireframe box around the area that will be mined when looking at a block with the tool.
