@@ -26,11 +26,14 @@ public abstract class MinecraftAttackMixin {
 
 	@Inject(method = "startAttack", at = @At("HEAD"))
 	private void loli$rangeKillOnAirClick(CallbackInfoReturnable<Boolean> cir) {
-		if (this.missTime > 0 || this.player == null || this.hitResult == null
-				|| this.hitResult.getType() != HitResult.Type.MISS || this.player.isHandsBusy() || this.player.isSpectator()) {
+		// Copy the shadowed fields into locals so null analysis keeps the null checks across the calls below.
+		var player = this.player;
+		var hitResult = this.hitResult;
+		if (this.missTime > 0 || player == null || hitResult == null
+				|| hitResult.getType() != HitResult.Type.MISS || player.isHandsBusy() || player.isSpectator()) {
 			return;
 		}
-		var stack = this.player.getMainHandItem();
+		var stack = player.getMainHandItem();
 		if (stack.getItem() instanceof UniversalToolItem && ToolSettings.get(stack).rangeKill()) {
 			ClientPlayNetworking.send(RangeKillPayload.INSTANCE);
 		}

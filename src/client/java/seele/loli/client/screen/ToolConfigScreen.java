@@ -127,14 +127,18 @@ public class ToolConfigScreen extends Screen {
 
 	private void apply(ToolSettings next) {
 		this.settings = next;
-		if (this.killLengthSlider != null) {
-			this.killLengthSlider.active = next.rangeKill();
+		// Copy the nullable slider fields into locals so null analysis keeps the checks across the assignments.
+		var lengthSlider = this.killLengthSlider;
+		if (lengthSlider != null) {
+			lengthSlider.active = next.rangeKill();
 		}
-		if (this.killWidthSlider != null) {
-			this.killWidthSlider.active = next.rangeKill();
+		var widthSlider = this.killWidthSlider;
+		if (widthSlider != null) {
+			widthSlider.active = next.rangeKill();
 		}
-		if (this.gammaSlider != null) {
-			this.gammaSlider.active = next.nightVision();
+		var gammaSlider = this.gammaSlider;
+		if (gammaSlider != null) {
+			gammaSlider.active = next.nightVision();
 		}
 		ClientPlayNetworking.send(UpdateConfigPayload.of(next, this.silkTouch));
 	}
