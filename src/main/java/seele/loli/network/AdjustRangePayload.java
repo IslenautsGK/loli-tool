@@ -9,10 +9,9 @@ import seele.loli.LoliTool;
 /** Client -> server: change the mining radius of the held universal tool by {@code delta}. */
 public record AdjustRangePayload(int delta) implements CustomPacketPayload {
 	public static final Type<AdjustRangePayload> TYPE = new Type<>(LoliTool.id("adjust_range"));
+	@SuppressWarnings("null")
 	public static final StreamCodec<RegistryFriendlyByteBuf, AdjustRangePayload> STREAM_CODEC =
-			StreamCodec.<RegistryFriendlyByteBuf, AdjustRangePayload, Integer>composite(ByteBufCodecs.VAR_INT,
-					payload -> payload.delta(),
-					delta -> new AdjustRangePayload(delta));
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, AdjustRangePayload::delta, AdjustRangePayload::new);
 
 	@Override
 	public Type<? extends CustomPacketPayload> type() {
