@@ -23,5 +23,7 @@
   "hud.loli-tool.silk_off": "OFF",
   "screen.loli-tool.range_kill": "Range Kill",
   "screen.loli-tool.kill_length": "Kill length: %s blocks",
-  "screen.loli-tool.kill_width": "Kill width: %s blocks"
+  "screen.loli-tool.kill_width": "Kill width: %s blocks",
+  "screen.loli-tool.night_vision": "Night Vision",
+  "screen.loli-tool.gamma": "Night vision brightness: %s"
 }

@@ -1,6 +1,7 @@
 package seele.loli.client.screen;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleFunction;
 
@@ -30,6 +31,7 @@ public class ToolConfigScreen extends Screen {
 	private boolean silkTouch;
 	private @Nullable ValueSlider killLengthSlider;
 	private @Nullable ValueSlider killWidthSlider;
+	private @Nullable ValueSlider gammaSlider;
 
 	public ToolConfigScreen(ToolSettings settings, boolean silkTouch) {
 		super(Component.translatable("screen.loli-tool.config"));
@@ -67,6 +69,17 @@ public class ToolConfigScreen extends Screen {
 		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.sameBlockOnly())
 				.create(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.same_block"),
 						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withSameBlockOnly(Boolean.TRUE.equals(value)))));
+
+		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.nightVision())
+				.create(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT, Component.translatable("screen.loli-tool.night_vision"),
+						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withNightVision(Boolean.TRUE.equals(value)))));
+
+		this.gammaSlider = new ValueSlider(leftX, rowY(leftRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
+				ToolSettings.MIN_GAMMA, ToolSettings.MAX_GAMMA, this.settings.gamma(),
+				ToolConfigScreen::gammaLabel,
+				value -> this.apply(this.settings.withGamma((float) value)));
+		this.gammaSlider.active = this.settings.nightVision();
+		this.addRenderableWidget(this.gammaSlider);
 
 		// Right column: range kill.
 		this.addRenderableWidget(CycleButton.onOffBuilder(this.settings.rangeKill())
@@ -106,6 +119,10 @@ public class ToolConfigScreen extends Screen {
 		return Component.translatable("screen.loli-tool.range", side, side);
 	}
 
+	private static Component gammaLabel(double value) {
+		return Component.translatable("screen.loli-tool.gamma", String.format(Locale.ROOT, "%.1f", value));
+	}
+
 	private void apply(ToolSettings next) {
 		this.settings = next;
 		if (this.killLengthSlider != null) {
@@ -113,6 +130,9 @@ public class ToolConfigScreen extends Screen {
 		}
 		if (this.killWidthSlider != null) {
 			this.killWidthSlider.active = next.rangeKill();
+		}
+		if (this.gammaSlider != null) {
+			this.gammaSlider.active = next.nightVision();
 		}
 		ClientPlayNetworking.send(UpdateConfigPayload.of(next, this.silkTouch));
 	}

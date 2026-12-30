@@ -13,8 +13,10 @@ import net.fabricmc.fabric.api.event.client.player.ClientHotbarScrollEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
 import seele.loli.client.hud.ToolHudElement;
 import seele.loli.client.render.AreaOutlineRenderer;
@@ -60,6 +62,8 @@ public class LoliToolClient implements ClientModInitializer {
 					client.gui.setScreen(new ToolConfigScreen(ToolSettings.get(stack), UniversalToolItem.hasSilkTouch(stack)));
 				}
 			}
+			// Apply the night vision gamma of any carried tool to the lightmap.
+			NightVision.set(findNightVisionGamma(client.player));
 		});
 
 		// Tooltip: current range / shape / Silk Touch state + hints with the actually bound keys.
@@ -106,6 +110,25 @@ public class LoliToolClient implements ClientModInitializer {
 
 	public static boolean isShiftDown() {
 		return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
+	}
+
+	/** Highest night vision gamma among the carried universal tools, or 0 when none has it enabled. */
+	private static float findNightVisionGamma(@Nullable LocalPlayer player) {
+		if (player == null) {
+			return 0.0F;
+		}
+		var inventory = player.getInventory();
+		var gamma = 0.0F;
+		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
+			var stack = inventory.getItem(slot);
+			if (stack.getItem() instanceof UniversalToolItem) {
+				var settings = ToolSettings.get(stack);
+				if (settings.nightVision()) {
+					gamma = Math.max(gamma, settings.gamma());
+				}
+			}
+		}
+		return gamma;
 	}
 
 	private static String roman(int value) {

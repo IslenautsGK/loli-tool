@@ -23,5 +23,7 @@
   "hud.loli-tool.silk_off": "关闭",
   "screen.loli-tool.range_kill": "范围击杀",
   "screen.loli-tool.kill_length": "击杀长度：%s 格",
-  "screen.loli-tool.kill_width": "击杀宽度：%s 格"
+  "screen.loli-tool.kill_width": "击杀宽度：%s 格",
+  "screen.loli-tool.night_vision": "夜视",
+  "screen.loli-tool.gamma": "夜视亮度：%s"
 }
