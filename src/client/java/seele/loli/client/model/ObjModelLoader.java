@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.minecraft.resources.Identifier;
@@ -14,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 /** 注册 3D OBJ 物品模型：在物品模型烘焙前替换 {@code loli-tool:universal_tool} 的模型。 */
 public final class ObjModelLoader {
-	private static final Logger LOGGER = LoggerFactory.getLogger("loli-tool");
+	private static final Logger LOGGER = Objects.requireNonNull(LoggerFactory.getLogger("loli-tool"));
 	private static final Identifier ITEM_ID = Identifier.fromNamespaceAndPath("loli-tool", "universal_tool");
 	private static final Identifier MODEL_ID = Identifier.fromNamespaceAndPath("loli-tool", "item/universal_tool");
 	private static final String OBJ_RESOURCE = "/assets/loli-tool/obj/universal_tool.obj";

@@ -14,15 +14,20 @@ import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 从 Blender 导出的 OBJ 网格（已转换到物品模型坐标空间并把三角形/多边形拆成四边形）。
  * 物品模型统一使用 {@code [0, 1]} 立方体坐标，由 {@code ItemTransform} 平移到以原点为中心。
  */
-public record ObjMesh(List<Face> faces) {
+public record ObjMesh(List<@NonNull Face> faces) {
 	/** 模型在物品栏中占据的边长，与原先 2D 图标的有效内容比例（约 0.9）保持一致。 */
 	private static final float TARGET_EXTENT = 0.90F;
 
+	// JDT 将 String.split 的 legacy 数组元素与 List.copyOf 的 legacy 泛型返回值视为未知空值性；
+	// 本方法内声明的数组与集合均已显式标注 @NonNull。
+	@SuppressWarnings("null")
 	public static ObjMesh parse(Reader reader) throws IOException {
 		var positions = new ArrayList<float[]>();
 		var uvs = new ArrayList<float[]>();
@@ -102,9 +107,9 @@ public record ObjMesh(List<Face> faces) {
 
 		// OBJ 的顶面在 +Y 方向、模型平铺在 XZ 平面。绕 X 轴旋转 90° 立起后：
 		// 模型 X = OBJ X，模型 Y = -OBJ Z（屏幕向上），模型 Z = OBJ Y（朝向观察者）。
-		var faces = new ArrayList<Face>(rawFaces.size());
+		var faces = new ArrayList<@NonNull Face>(rawFaces.size());
 		for (int[][] corners : rawFaces) {
-			var transformed = new Vertex[corners.length];
+			@NonNull Vertex[] transformed = new Vertex[corners.length];
 			for (int i = 0; i < corners.length; i++) {
 				float[] position = positions.get(corners[i][0]);
 				float u = 0.0F;
@@ -161,7 +166,7 @@ public record ObjMesh(List<Face> faces) {
 		return index;
 	}
 
-	private static Direction computeDirection(Vertex a, Vertex b, Vertex c) {
+	private static @Nullable Direction computeDirection(Vertex a, Vertex b, Vertex c) {
 		float ux = b.x() - a.x();
 		float uy = b.y() - a.y();
 		float uz = b.z() - a.z();
@@ -179,7 +184,7 @@ public record ObjMesh(List<Face> faces) {
 		ny /= length;
 		nz /= length;
 
-		Direction best = null;
+		@Nullable Direction best = null;
 		float bestDot = 0.0F;
 		for (Direction candidate : Direction.values()) {
 			float dot = nx * candidate.getStepX() + ny * candidate.getStepY() + nz * candidate.getStepZ();
@@ -195,11 +200,13 @@ public record ObjMesh(List<Face> faces) {
 	 * 使用已解析出的物品贴图精灵烘焙出 Minecraft 可直接提交的四边形。
 	 * 所有面都用镂空（cutout）渲染类型，避免半透明排序问题。
 	 */
-	public List<BakedQuad> bake(Material.Baked material, ModelBaker.Interner interner) {
+	// JDT 将 List.copyOf 的 legacy 泛型返回值视为未知空值性；此处每个四边形均非空。
+	@SuppressWarnings("null")
+	public List<@NonNull BakedQuad> bake(Material.Baked material, ModelBaker.Interner interner) {
 		TextureAtlasSprite sprite = material.sprite();
 		BakedQuad.MaterialInfo materialInfo = interner.materialInfo(
 				BakedQuad.MaterialInfo.of(material, com.mojang.blaze3d.platform.Transparency.TRANSPARENT, -1, null, 0));
-		var quads = new ArrayList<BakedQuad>(faces.size());
+		var quads = new ArrayList<@NonNull BakedQuad>(faces.size());
 		for (Face face : faces) {
 			quads.add(new BakedQuad(
 					position(interner, face.a()),
