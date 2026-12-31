@@ -21,6 +21,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
 import seele.loli.client.hud.ToolHudElement;
+import seele.loli.client.model.ObjModelLoader;
 import seele.loli.client.render.AreaOutlineRenderer;
 import seele.loli.client.screen.ToolConfigScreen;
 import seele.loli.item.ToolSettings;
@@ -37,6 +38,8 @@ public class LoliToolClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		ObjModelLoader.register();
+
 		// 手持工具时按住 Shift + 鼠标滚轮：调节挖掘半径，而非切换快捷栏槽位。
 		ClientHotbarScrollEvents.ALLOW.register((var inventory, var _, var _, var _, var yOffset) -> {
 			var client = Minecraft.getInstance();

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "loli-tool:item/universal_tool"
+    "layer0": "loli-tool:item/universal_tool_3d",
+    "particle": "loli-tool:item/universal_tool_3d"
   }
 }
