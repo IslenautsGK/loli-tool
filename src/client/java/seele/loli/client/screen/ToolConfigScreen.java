@@ -14,6 +14,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
+import seele.loli.client.hud.HudConfig;
+import seele.loli.client.hud.HudPosition;
 import seele.loli.item.MiningShape;
 import seele.loli.item.ToolSettings;
 import seele.loli.item.ToolTier;
@@ -131,6 +133,20 @@ public class ToolConfigScreen extends Screen {
 						(AbstractCycleButton<Boolean> _, Boolean value) -> this.apply(this.settings.withMobAutoSmelt(Boolean.TRUE.equals(value))));
 		mobAutoSmeltButton.active = combat;
 		this.addRenderableWidget(mobAutoSmeltButton);
+
+		// HUD 为客户端显示偏好，不受工具阶段限制。
+		var hudPositionButton = CycleButton.<HudPosition>builder(HudPosition::displayName, HudConfig.position())
+				.withValues(List.of(HudPosition.values()))
+				.create(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
+						Component.translatable("screen.loli-tool.hud_position"),
+						(AbstractCycleButton<HudPosition> _, HudPosition value) -> HudConfig.setPosition(value));
+		this.addRenderableWidget(hudPositionButton);
+
+		var hudPersistentButton = CycleButton.onOffBuilder(HudConfig.persistent())
+				.create(rightX, rowY(rightRow++), COLUMN_WIDTH, WIDGET_HEIGHT,
+						Component.translatable("screen.loli-tool.hud_persistent"),
+						(AbstractCycleButton<Boolean> _, Boolean value) -> HudConfig.setPersistent(Boolean.TRUE.equals(value)));
+		this.addRenderableWidget(hudPersistentButton);
 
 		var doneY = Math.min(this.height - 28, TOP + ROW_HEIGHT * leftRow + 6);
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, _ -> this.onClose())

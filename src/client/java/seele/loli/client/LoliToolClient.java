@@ -20,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
+import seele.loli.client.hud.HudConfig;
 import seele.loli.client.hud.ToolHudElement;
 import seele.loli.client.model.ObjModelLoader;
 import seele.loli.client.render.AreaOutlineRenderer;
@@ -38,6 +39,7 @@ public class LoliToolClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		HudConfig.load();
 		ObjModelLoader.register();
 
 		// 手持工具时按住 Shift + 鼠标滚轮：调节挖掘半径，而非切换快捷栏槽位。
@@ -116,7 +118,7 @@ public class LoliToolClient implements ClientModInitializer {
 			}
 		});
 
-		// 手持工具时，在快捷栏上方显示详细状态行。
+		// 在配置的屏幕角落逐行显示工具状态。
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, LoliTool.id("tool_hud"), new ToolHudElement());
 
 		// 手持工具瞄准方块时，为将要挖掘的区域绘制线框轮廓。
