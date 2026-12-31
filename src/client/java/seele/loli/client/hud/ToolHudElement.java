@@ -24,7 +24,9 @@ public class ToolHudElement implements HudElement {
 	private ItemStack lastTool = ItemStack.EMPTY;
 	private long showUntilMillis;
 
+	// JDT 将 JDK List 视为未标注泛型类型，List.get 的返回值按 @NonNull 解释会产生提示；lines 中每项均非空。
 	@Override
+	@SuppressWarnings("null")
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		var client = Minecraft.getInstance();
 		var player = client.player;

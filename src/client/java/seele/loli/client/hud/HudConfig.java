@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.Properties;
 
 import net.fabricmc.loader.api.FabricLoader;
@@ -71,7 +72,7 @@ public final class HudConfig {
 	}
 
 	private static Path file() {
-		return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
+		return Objects.requireNonNull(FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME));
 	}
 
 	private static void save() {
