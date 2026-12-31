@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import seele.loli.item.ToolSettings;
@@ -15,21 +14,35 @@ import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 
 /**
- * 在配置的屏幕角落逐行显示工具阶段与当前配置。
- * 常驻开启时只要背包携带工具即显示；关闭时仅在主手手持工具时显示。
+ * 在配置的屏幕角落逐行显示主手工具的阶段与当前配置。
+ * 常驻开启时主手持有期间一直显示；关闭时仅在刚拿到主手后显示一小段时间。
  */
 public class ToolHudElement implements HudElement {
 	private static final int MARGIN = 4;
+	private static final long SHOW_DURATION_MILLIS = 3_000L;
+
+	private ItemStack lastTool = ItemStack.EMPTY;
+	private long showUntilMillis;
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		var client = Minecraft.getInstance();
 		var player = client.player;
 		if (player == null) {
+			lastTool = ItemStack.EMPTY;
 			return;
 		}
-		var stack = findDisplayedTool(player);
-		if (stack.isEmpty()) {
+		var stack = player.getMainHandItem();
+		if (!(stack.getItem() instanceof UniversalToolItem)) {
+			lastTool = ItemStack.EMPTY;
+			return;
+		}
+		var now = System.currentTimeMillis();
+		if (stack != lastTool) {
+			lastTool = stack;
+			showUntilMillis = now + SHOW_DURATION_MILLIS;
+		}
+		if (!HudConfig.persistent() && now >= showUntilMillis) {
 			return;
 		}
 
@@ -76,24 +89,5 @@ public class ToolHudElement implements HudElement {
 		for (var i = 0; i < lines.size(); i++) {
 			graphics.text(font, lines.get(i), x, y + i * lineHeight, 0xFFFFFFFF, true);
 		}
-	}
-
-	/** 主手工具优先；未手持工具时仅在常驻开启时回退到背包中携带的工具。 */
-	private static ItemStack findDisplayedTool(LocalPlayer player) {
-		var held = player.getMainHandItem();
-		if (held.getItem() instanceof UniversalToolItem) {
-			return held;
-		}
-		if (!HudConfig.persistent()) {
-			return ItemStack.EMPTY;
-		}
-		var inventory = player.getInventory();
-		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
-			var stack = inventory.getItem(slot);
-			if (stack.getItem() instanceof UniversalToolItem) {
-				return stack;
-			}
-		}
-		return ItemStack.EMPTY;
 	}
 }
