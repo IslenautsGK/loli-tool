@@ -28,6 +28,7 @@ public final class HudConfig {
 		loaded = true;
 		var file = file();
 		if (!Files.isRegularFile(file)) {
+			save();
 			return;
 		}
 		var properties = new Properties();
