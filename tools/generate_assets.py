@@ -1,13 +1,10 @@
-"""从 tools/art 下的两张源图重新生成物品贴图与 mod 图标。
+"""生成 mod 图标（logo）。
 
-- art/anotherstar.png        : 900x900 黑白线稿（圆环 + 六芒星 + 内部符号）
-- art/smooth_color_1024.png  : 1600x1600 平滑彩虹渐变（高饱和版本，文件名沿用旧称）
+- tools/art/anotherstar.png        : 900x900 黑白线稿（圆环 + 六芒星 + 内部符号），作为徽记形状。
+- assets/loli-tool/textures/item/universal_tool_3d.png:
+  3D 物品模型贴图；左下角的彩色徽记作为配色来源（其颜色分布与旧 2D 贴图不同）。
 
-旧版 128x128 贴图由这两张图合成：线稿缩到约 80px 再用渐变上色（并做饱和度/亮度增强），
-再画上 45° 的棕色手柄；128px 分辨率在手持放大时有明显锯齿。
-本脚本按与旧版完全一致的版式参数，在 512x512 上重新合成：形状分辨率提升 4 倍，
-alpha 只取 0 / 255（按 3x3 超采样覆盖率 50% 取整），不产生半透明像素。
-
+图标为 512x512 透明底：发光彩色徽记 + 彩虹渐变文字。
 用法：python tools/generate_assets.py
 """
 
@@ -18,65 +15,77 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = Path(__file__).resolve().parent / "art"
-TEXTURE_OUT = ROOT / "src/main/resources/assets/loli-tool/textures/item/universal_tool.png"
+TEXTURE_3D = ROOT / "src/main/resources/assets/loli-tool/textures/item/universal_tool_3d.png"
 ICON_OUT = ROOT / "src/main/resources/assets/loli-tool/icon.png"
 
-# ---- 线稿在 128 像素坐标系中的位置（由旧贴图拟合得到） ----
-STAR_SCALE = 0.08915459  # 线稿像素 -> 旧贴图像素
-STAR_OX = 41.12786969
-STAR_OY = 5.68119434
-
-# ---- 手柄：45° 旋转矩形，长边 x+y = 113 / 136.1，封口 x-y = -101.42 / -7.3 ----
-HANDLE_P0, HANDLE_P1 = 113.0, 136.1
-HANDLE_Q0, HANDLE_Q1 = -101.42, -7.3
-HANDLE_SPLIT = 125.1  # 深色（左上）与亮色（右下）分界线 x+y
-HANDLE_DARK = np.array([78, 58, 29], np.float32)
-HANDLE_LIGHT = np.array([106, 81, 45], np.float32)
-
-# ---- 颜色增强（旧贴图相对源渐变图的 HSV 变换，最小二乘拟合） ----
-HUE_SHIFT = 2.2 / 360.0
-SAT_GAIN, SAT_OFFSET = 1.058, 0.059
-VAL_GAIN, VAL_OFFSET = 0.984, 0.106
+# 配色场网格边长：64 格足以覆盖徽记线条，并保持图标文字与发光渐变平滑。
+PALETTE_GRID = 64
 
 
-def rgb_to_hsv(rgb: np.ndarray) -> np.ndarray:
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    mx = rgb.max(-1)
-    mn = rgb.min(-1)
-    d = mx - mn
-    h = np.zeros_like(mx)
-    nz = d > 1e-8
-    rm = nz & (mx == r)
-    gm = nz & (mx == g) & ~rm
-    bm = nz & ~rm & ~gm
-    h[rm] = ((g - b)[rm] / d[rm]) % 6.0
-    h[gm] = (b - r)[gm] / d[gm] + 2.0
-    h[bm] = (r - g)[bm] / d[bm] + 4.0
-    h /= 6.0
-    s = np.where(mx > 1e-8, d / np.maximum(mx, 1e-8), 0.0)
-    return np.stack([h, s, mx], -1)
+def load_ink() -> np.ndarray:
+    """读取线稿，返回 1 = 线条、0 = 背景 的浮点掩码。"""
+    star = np.asarray(Image.open(ART / "anotherstar.png").convert("L"), np.float32) / 255.0
+    return 1.0 - star
 
 
-def hsv_to_rgb(hsv: np.ndarray) -> np.ndarray:
-    h, s, v = hsv[..., 0] % 1.0, hsv[..., 1], hsv[..., 2]
-    i = np.floor(h * 6.0).astype(int) % 6
-    f = h * 6.0 - np.floor(h * 6.0)
-    p = v * (1.0 - s)
-    q = v * (1.0 - s * f)
-    t = v * (1.0 - s * (1.0 - f))
-    r = np.choose(i, [v, q, p, p, t, v])
-    g = np.choose(i, [t, v, v, q, p, p])
-    b = np.choose(i, [p, p, t, v, v, q])
-    return np.stack([r, g, b], -1)
+def load_palette(grid: int = PALETTE_GRID, blur: float = 0.8) -> np.ndarray:
+    """从 3D 模型贴图左下角的彩色徽记提取平滑配色场。
+
+    左下象限中的徽记几乎占满整个象限（非透明内容边界约 8..841），
+    象限右上角可能混入上方 UV 条带边缘，因此只保留象限中心半径不超过半边的像素。
+    先按网格聚合线条像素颜色，空白网格用邻域扩散补齐，再轻微高斯模糊，
+    得到任意归一化坐标都能采样的连续彩虹配色场。
+    """
+    tex = np.asarray(Image.open(TEXTURE_3D).convert("RGBA"), np.float32) / 255.0
+    h, w = tex.shape[:2]
+    qh, qw = h // 2, w // 2
+    crop = tex[h - qh:, :qw]  # 左下象限
+
+    yy, xx = np.meshgrid(np.arange(qh, dtype=np.float32), np.arange(qw, dtype=np.float32), indexing="ij")
+    radius = np.hypot(xx - (qw - 1) / 2.0, yy - (qh - 1) / 2.0)
+    valid = (crop[..., 3] > 0.5) & (radius <= min(qw, qh) / 2.0)
+    ys, xs = np.nonzero(valid)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    rgb = crop[y0:y1, x0:x1, :3]
+    alpha = crop[y0:y1, x0:x1, 3]
+
+    eh, ew = alpha.shape
+    gy = np.minimum(np.arange(eh) * grid // eh, grid - 1)
+    gx = np.minimum(np.arange(ew) * grid // ew, grid - 1)
+    sy, sx = np.nonzero(alpha > 0.5)
+    counts = np.zeros((grid, grid), np.float32)
+    sums = np.zeros((grid, grid, 3), np.float32)
+    np.add.at(counts, (gy[sy], gx[sx]), 1.0)
+    np.add.at(sums, (gy[sy], gx[sx]), rgb[sy, sx])
+
+    known = counts > 0
+    field = np.zeros_like(sums)
+    field[known] = sums[known] / counts[known, None]
+    field[~known] = field[known].mean(axis=0)
+    # 空白格从已知邻域向外扩散（拉普拉斯填充），保持颜色空间分布连续。
+    for _ in range(600):
+        padded = np.pad(field, ((1, 1), (1, 1), (0, 0)), mode="edge")
+        avg = (padded[:-2, 1:-1] + padded[2:, 1:-1] + padded[1:-1, :-2] + padded[1:-1, 2:]) * 0.25
+        field = np.where(known[..., None], field, avg)
+
+    field_img = Image.fromarray(np.clip(field * 255.0 + 0.5, 0, 255).astype(np.uint8), "RGB")
+    if blur > 0:
+        field_img = field_img.filter(ImageFilter.GaussianBlur(blur))
+    return np.asarray(field_img, np.float32) / 255.0
 
 
-def boost_colors(rgb: np.ndarray) -> np.ndarray:
-    """把源渐变图的颜色增强到旧贴图所用的饱和度/亮度。rgb 取值 0..1。"""
-    hsv = rgb_to_hsv(np.clip(rgb, 0.0, 1.0))
-    hsv[..., 0] = (hsv[..., 0] + HUE_SHIFT) % 1.0
-    hsv[..., 1] = np.clip(SAT_GAIN * hsv[..., 1] + SAT_OFFSET, 0.0, 1.0)
-    hsv[..., 2] = np.clip(VAL_GAIN * hsv[..., 2] + VAL_OFFSET, 0.0, 1.0)
-    return hsv_to_rgb(hsv)
+def sample_palette(palette: np.ndarray, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """在配色场上按归一化坐标 (u, v) 做双线性采样。"""
+    g = palette.shape[0]
+    fx = np.clip(u, 0.0, 1.0) * (g - 1)
+    fy = np.clip(v, 0.0, 1.0) * (g - 1)
+    x0 = np.minimum(np.floor(fx).astype(int), g - 2)
+    y0 = np.minimum(np.floor(fy).astype(int), g - 2)
+    tx = (fx - x0)[..., None]
+    ty = (fy - y0)[..., None]
+    top = palette[y0, x0] * (1 - tx) + palette[y0, x0 + 1] * tx
+    bottom = palette[y0 + 1, x0] * (1 - tx) + palette[y0 + 1, x0 + 1] * tx
+    return top * (1 - ty) + bottom * ty
 
 
 def bilinear(img: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -93,62 +102,8 @@ def bilinear(img: np.ndarray, x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return a + b
 
 
-def load_art():
-    star = np.asarray(Image.open(ART / "anotherstar.png").convert("L"), np.float32) / 255.0
-    ink = 1.0 - star  # 1 = 线条
-    color = np.asarray(Image.open(ART / "smooth_color_1024.png").convert("RGB"), np.float32) / 255.0
-    return ink, color
-
-
-def render_item(size: int = 512, ss: int = 3) -> Image.Image:
-    """按旧版版式在 size x size 上重绘物品贴图；ss 倍超采样只用于 50% 阈值取整，alpha 仅 0/255。"""
-    ink, color_src = load_art()
-    n = size * ss
-    k = 128.0 / n  # 超采样网格 -> 128 像素坐标系
-    axis = (np.arange(n, dtype=np.float32) + 0.5) * k
-    x, y = np.meshgrid(axis, axis)
-
-    # --- 手柄（逐子像素判定，得到抗锯齿覆盖率与两色占比） ---
-    p = x + y
-    q = x - y
-    inside = (p >= HANDLE_P0) & (p <= HANDLE_P1) & (q >= HANDLE_Q0) & (q <= HANDLE_Q1)
-    dark = inside & (p < HANDLE_SPLIT)
-    light = inside & ~dark
-    dark_cov = dark.reshape(size, ss, size, ss).mean((1, 3))
-    light_cov = light.reshape(size, ss, size, ss).mean((1, 3))
-    h_alpha = dark_cov + light_cov
-
-    # --- 线稿覆盖率（方形范围外一律为空白，避免边缘像素被延伸出去） ---
-    u = (x - STAR_OX) / STAR_SCALE
-    v = (y - STAR_OY) / STAR_SCALE
-    inside_art = (u >= 0) & (u < 900) & (v >= 0) & (v < 900)
-    ink_a = bilinear(ink[..., None], u, v)[..., 0] * inside_art
-    ink_a = ink_a.reshape(size, ss, size, ss).mean((1, 3))
-
-    # --- 颜色（在输出像素中心采样源渐变图并增强） ---
-    out_axis = (np.arange(size, dtype=np.float32) + 0.5) * (128.0 / size)
-    ox, oy = np.meshgrid(out_axis, out_axis)
-    ou = (ox - STAR_OX) / STAR_SCALE
-    ov = (oy - STAR_OY) / STAR_SCALE
-    src_u = ou / 900.0 * color_src.shape[1]
-    src_v = ov / 900.0 * color_src.shape[0]
-    rgb = boost_colors(bilinear(color_src, src_u, src_v))
-
-    # --- 合成：手柄在下，线稿上色层在上；alpha 只取 0 / 255（不出现半透明像素） ---
-    ink_on = ink_a >= 0.5
-    handle_on = (h_alpha >= 0.5) & ~ink_on
-    rgb_out = np.zeros_like(rgb)
-    rgb_out[ink_on] = rgb[ink_on]
-    rgb_out[handle_on] = np.where((dark_cov >= light_cov)[handle_on, None], HANDLE_DARK, HANDLE_LIGHT) / 255.0
-    a_out = (ink_on | handle_on).astype(np.float32)
-
-    out = np.concatenate([rgb_out, a_out[..., None]], -1)
-    out = np.clip(out * 255.0 + 0.5, 0, 255).astype(np.uint8)
-    return Image.fromarray(out, "RGBA")
-
-
-def render_emblem(size: int, ink, color_src, pad_ratio: float = 0.0) -> Image.Image:
-    """透明底上的彩色线稿徽记（圆环 + 六芒星 + 内部符号），边缘抗锯齿。
+def render_emblem(size: int, ink: np.ndarray, palette: np.ndarray, pad_ratio: float = 0.0) -> Image.Image:
+    """透明底上的彩色线稿徽记（圆环 + 六芒星 + 内部符号），边缘抗锯齿，配色取自 3D 贴图左下角。
 
     pad_ratio 为四周留白占线稿边长的比例，可为负（留白，避免圆环贴边被裁或发光被切）。
     """
@@ -161,20 +116,21 @@ def render_emblem(size: int, ink, color_src, pad_ratio: float = 0.0) -> Image.Im
     ink_a = ink_a.reshape(size, ss, size, ss).mean((1, 3))
     out_axis = (np.arange(size, dtype=np.float32) + 0.5) / size * (900.0 * (1.0 - 2 * pad_ratio)) + 900.0 * pad_ratio
     ox, oy = np.meshgrid(out_axis, out_axis)
-    rgb = boost_colors(bilinear(color_src, ox / 900.0 * color_src.shape[1], oy / 900.0 * color_src.shape[0]))
+    rgb = sample_palette(palette, ox / 900.0, oy / 900.0)
     out = np.concatenate([rgb, ink_a[..., None]], -1)
     return Image.fromarray(np.clip(out * 255.0 + 0.5, 0, 255).astype(np.uint8), "RGBA")
 
 
 def render_icon(size: int = 512) -> Image.Image:
     """mod 图标：透明底 + 发光彩色徽记 + 彩虹渐变文字。"""
-    ink, color_src = load_art()
+    ink = load_ink()
+    palette = load_palette()
     s = size
     canvas = Image.new("RGBA", (s, s), (0, 0, 0, 0))
 
     # 徽记（含外发光）；负留白让圆环四周留出空隙，不被画布边界裁掉
     emb_size = int(s * 0.70)
-    emblem = render_emblem(emb_size, ink, color_src, pad_ratio=-0.035)
+    emblem = render_emblem(emb_size, ink, palette, pad_ratio=-0.035)
     ex = (s - emb_size) // 2
     ey = int(s * 0.035)
     halo = Image.new("RGBA", (s, s), (0, 0, 0, 0))
@@ -187,7 +143,7 @@ def render_icon(size: int = 512) -> Image.Image:
     sharp.paste(emblem, (ex, ey), emblem)
     canvas = Image.alpha_composite(canvas, sharp)
 
-    # 文字：单独图层排好字距并取实际包围盒，再用源渐变上色
+    # 文字：单独图层排好字距并取实际包围盒，再从配色场取渐变色
     text = "LOLI TOOL"
     font_path = "C:/Windows/Fonts/segoeuib.ttf"
     font_size = int(s * 0.115)
@@ -205,13 +161,13 @@ def render_icon(size: int = 512) -> Image.Image:
     lx = (s - lw) // 2
     ly = int(s * 0.795)
 
-    # 沿左上（蓝紫）到右下（粉红）取源渐变色
+    # 沿左上到右下取 3D 贴图左下角徽记的渐变色
     tx_ = np.linspace(0.0, 1.0, lw, dtype=np.float32)
     ty_ = np.linspace(0.0, 1.0, lh, dtype=np.float32)
-    gu = (0.10 + 0.78 * tx_) * color_src.shape[1]
-    gv = (0.14 + 0.70 * ty_) * color_src.shape[0]
+    gu = 0.10 + 0.78 * tx_
+    gv = 0.14 + 0.70 * ty_
     gx, gy = np.meshgrid(gu, gv)
-    grad = boost_colors(bilinear(color_src, gx, gy))
+    grad = sample_palette(palette, gx, gy)
     label = Image.fromarray(np.clip(grad * 255.0 + 0.5, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
     label.putalpha(mask)
 
@@ -227,10 +183,6 @@ def render_icon(size: int = 512) -> Image.Image:
 
 
 def main():
-    item = render_item(512)
-    item.save(TEXTURE_OUT)
-    print("wrote", TEXTURE_OUT, item.size)
-
     icon = render_icon(512)
     icon.save(ICON_OUT)
     print("wrote", ICON_OUT, icon.size)
