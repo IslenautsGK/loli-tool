@@ -23,7 +23,6 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 import net.minecraft.world.item.crafting.display.ShapedCraftingRecipeDisplay;
 import net.minecraft.world.item.crafting.display.SlotDisplay;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
 import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
@@ -34,16 +33,12 @@ import seele.loli.item.UniversalToolItem;
  * 匹配时还要求工具当前阶段等于 {@code from_tier}。
  */
 public class ToolUpgradeRecipe extends NormalCraftingRecipe {
-	// JDT 将指向 legacy 泛型 RecordCodecBuilder 工厂的方法引用视为未检查的空值转换。
-	@SuppressWarnings("null")
 	public static final MapCodec<ToolUpgradeRecipe> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Recipe.CommonInfo.MAP_CODEC.forGetter(o -> o.commonInfo),
 			CraftingRecipe.CraftingBookInfo.MAP_CODEC.forGetter(o -> o.bookInfo),
 			ShapedRecipePattern.MAP_CODEC.forGetter(o -> o.pattern),
 			Codec.intRange(0, ToolTier.values().length - 2).fieldOf("from_tier").forGetter(o -> o.fromTier))
 			.apply(i, ToolUpgradeRecipe::new));
-	// JDT 将指向 legacy 泛型 StreamCodec 工厂的方法引用视为未检查的空值转换。
-	@SuppressWarnings("null")
 	public static final StreamCodec<RegistryFriendlyByteBuf, ToolUpgradeRecipe> STREAM_CODEC = StreamCodec.composite(
 			Recipe.CommonInfo.STREAM_CODEC, o -> o.commonInfo,
 			CraftingRecipe.CraftingBookInfo.STREAM_CODEC, o -> o.bookInfo,
@@ -72,8 +67,6 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 		return PlacementInfo.createFromOptionals(this.pattern.ingredients());
 	}
 
-	// JDT 将 Recipe<T> 的类型变量参数视为 legacy，因此具体的 @NonNull 重写参数会被标记。
-	@SuppressWarnings("null")
 	@Override
 	public boolean matches(CraftingInput input, Level level) {
 		if (!this.pattern.matches(input)) {
@@ -83,8 +76,6 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 		return tool != null && ToolTier.getTier(tool).id() == this.fromTier;
 	}
 
-	// JDT 将 Recipe<T> 的类型变量参数视为 legacy，因此具体的 @NonNull 重写参数会被标记。
-	@SuppressWarnings("null")
 	@Override
 	public ItemStack assemble(CraftingInput input) {
 		var tool = findTool(input);
@@ -96,7 +87,7 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 		return result;
 	}
 
-	private static @Nullable ItemStack findTool(CraftingInput input) {
+	private static ItemStack findTool(CraftingInput input) {
 		for (var slot = 0; slot < input.size(); slot++) {
 			var stack = input.getItem(slot);
 			if (stack.getItem() instanceof UniversalToolItem) {
@@ -107,8 +98,6 @@ public class ToolUpgradeRecipe extends NormalCraftingRecipe {
 	}
 
 	@Override
-	// JDT 将 ShapedRecipePattern.ingredients() 的 Optional<Ingredient> 视为 legacy 泛型；其中每一项均非空。
-	@SuppressWarnings("null")
 	public List<RecipeDisplay> display() {
 		var preview = new ItemStack(LoliTool.UNIVERSAL_TOOL);
 		ToolTier.setTier(preview, ToolTier.byId(this.fromTier + 1));

@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.BitSetDiscreteVoxelShape;
 import net.minecraft.world.phys.shapes.CubeVoxelShape;
-import org.jspecify.annotations.NonNull;
 
 /**
  * 绘制氪金萝莉实际会挖掘的所有方块所组成整体的线框轮廓。
@@ -57,7 +56,7 @@ public final class AreaOutlineRenderer {
 						.createRenderSetup());
 	}
 
-	public static void submit(LevelSubmitContext context, List<@NonNull BlockPos> blocks) {
+	public static void submit(LevelSubmitContext context, List<BlockPos> blocks) {
 		if (blocks.isEmpty()) {
 			return;
 		}

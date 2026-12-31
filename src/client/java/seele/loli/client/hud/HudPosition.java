@@ -1,7 +1,6 @@
 package seele.loli.client.hud;
 
 import java.util.Locale;
-import java.util.Objects;
 
 import net.minecraft.network.chat.Component;
 
@@ -13,7 +12,7 @@ public enum HudPosition {
 	BOTTOM_RIGHT;
 
 	public String id() {
-		return Objects.requireNonNull(name().toLowerCase(Locale.ROOT));
+		return name().toLowerCase(Locale.ROOT);
 	}
 
 	public Component displayName() {

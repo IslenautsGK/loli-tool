@@ -79,7 +79,6 @@ HUD 状态信息默认常驻显示在屏幕左下角，每项设置单独一行�
 ```
 
 构建启用 `-Xlint:all` 与 `-Xmaxwarns 1000`，以报告所有 javac lint 警告。
-可空性标注（`@NullMarked` 包 + `@Nullable`）遵循 IDE 的 JSpecify 分析。
 
 模组 jar 输出至 `build/libs/loli-tool-1.0.0.jar`。
 

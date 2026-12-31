@@ -23,7 +23,6 @@ public record UpdateConfigPayload(
 		float gamma) implements CustomPacketPayload {
 	public static final Type<UpdateConfigPayload> TYPE = new Type<>(LoliTool.id("update_config"));
 
-	@SuppressWarnings("null")
 	public static final StreamCodec<RegistryFriendlyByteBuf, UpdateConfigPayload> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, UpdateConfigPayload::range,
 			ByteBufCodecs.VAR_INT, UpdateConfigPayload::shape,

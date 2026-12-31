@@ -7,7 +7,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 import seele.loli.item.ToolTier;
 
 /**
@@ -22,7 +21,7 @@ public final class RangeKill {
 	 * 击杀锥形范围内的所有生物，跳过 {@code exclude}（通常是已被直接击杀的目标实体）。
 	 * 范围击杀未开启时不执行任何操作。
 	 */
-	public static void killInCone(ServerPlayer player, ServerLevel level, ItemStack tool, @Nullable Entity exclude) {
+	public static void killInCone(ServerPlayer player, ServerLevel level, ItemStack tool, Entity exclude) {
 		var settings = ToolTier.effective(tool);
 		if (!settings.rangeKill()) {
 			return;

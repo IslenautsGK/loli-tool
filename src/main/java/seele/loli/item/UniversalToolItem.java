@@ -14,7 +14,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.Nullable;
 
 /**
  * 氪金萝莉：按自身阶段挖掘目标方块周围的方块，征服阶段起自带时运 X / 抢夺 X，
@@ -38,11 +37,9 @@ public class UniversalToolItem extends Item {
 		return false;
 	}
 
-	// JDT 将 DataComponents.ENCHANTMENTS（Minecraft jar 中的 legacy 泛型类型参数）标记为未检查转换。
 	/**
 	 * 开启或关闭物品堆上的精准采集附魔，保留其他附魔不变。
 	 */
-	@SuppressWarnings("null")
 	public static void setSilkTouch(ItemStack stack, boolean enabled, RegistryAccess registries) {
 		var silkTouch = registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
 		var mutable = new ItemEnchantments.Mutable(stack.getEnchantments());
@@ -55,10 +52,8 @@ public class UniversalToolItem extends Item {
 	 * 觉醒阶段起开启时为精准采集，除此之外一律不保留，
 	 * 从而防止通过铁砧、命令或其他模组添加的附魔留存。
 	 */
-	// JDT 将 DataComponents.ENCHANTMENTS（Minecraft jar 中的 legacy 泛型类型参数）标记为未检查转换。
-	@SuppressWarnings("null")
 	@Override
-	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
+	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, EquipmentSlot slot) {
 		var tier = ToolTier.getTier(stack);
 		var lookup = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 		var mutable = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);

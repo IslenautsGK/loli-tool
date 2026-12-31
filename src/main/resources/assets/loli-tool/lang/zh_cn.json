@@ -36,7 +36,7 @@
   "screen.loli-tool.hud_position.top_right": "右上角",
   "screen.loli-tool.hud_position.bottom_right": "右下角",
   "hud.loli-tool.tier": "阶段 %s",
-  "hud.loli-tool.range": "范围 %s",
+  "hud.loli-tool.range": "范围 %s×%s",
   "hud.loli-tool.shape": "形状 %s",
   "hud.loli-tool.silk": "精准采集 %s",
   "hud.loli-tool.auto_smelt": "自动熔炼 %s",

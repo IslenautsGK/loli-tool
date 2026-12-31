@@ -13,7 +13,6 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import org.jspecify.annotations.Nullable;
 import seele.loli.client.hud.HudConfig;
 import seele.loli.client.hud.HudPosition;
 import seele.loli.item.MiningShape;
@@ -35,9 +34,9 @@ public class ToolConfigScreen extends Screen {
 	private final ToolTier tier;
 	private ToolSettings settings;
 	private boolean silkTouch;
-	private @Nullable ValueSlider killLengthSlider;
-	private @Nullable ValueSlider killWidthSlider;
-	private @Nullable ValueSlider gammaSlider;
+	private ValueSlider killLengthSlider;
+	private ValueSlider killWidthSlider;
+	private ValueSlider gammaSlider;
 
 	public ToolConfigScreen(ToolTier tier, ToolSettings settings, boolean silkTouch) {
 		super(Component.translatable("screen.loli-tool.config"));
@@ -46,10 +45,7 @@ public class ToolConfigScreen extends Screen {
 		this.silkTouch = silkTouch;
 	}
 
-	// JDT 将 Minecraft 的 legacy 泛型类型参数（CycleButton 的值、Function 方法引用、
-	// 通配符 Builder 返回值）视为未知空值性；此处传入的每个值均非空。
 	@Override
-	@SuppressWarnings("null")
 	protected void init() {
 		super.init();
 		var mining = this.tier.canConfigureMining();
@@ -175,18 +171,14 @@ public class ToolConfigScreen extends Screen {
 		this.settings = next;
 		var combat = this.tier.hasCombatAbilities();
 		var blessing = this.tier.hasBlessing();
-		// 将可能为 null 的滑块字段复制到局部变量，使空值分析能在赋值过程中保留空值检查。
-		var lengthSlider = this.killLengthSlider;
-		if (lengthSlider != null) {
-			lengthSlider.active = combat && next.rangeKill();
+		if (this.killLengthSlider != null) {
+			this.killLengthSlider.active = combat && next.rangeKill();
 		}
-		var widthSlider = this.killWidthSlider;
-		if (widthSlider != null) {
-			widthSlider.active = combat && next.rangeKill();
+		if (this.killWidthSlider != null) {
+			this.killWidthSlider.active = combat && next.rangeKill();
 		}
-		var gammaSlider = this.gammaSlider;
-		if (gammaSlider != null) {
-			gammaSlider.active = blessing && next.nightVision();
+		if (this.gammaSlider != null) {
+			this.gammaSlider.active = blessing && next.nightVision();
 		}
 		ClientPlayNetworking.send(UpdateConfigPayload.of(next, this.silkTouch));
 	}

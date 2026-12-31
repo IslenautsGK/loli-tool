@@ -15,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.LiquidBlock;
-import org.jspecify.annotations.NonNull;
 import seele.loli.item.MiningShape;
 import seele.loli.item.ToolSettings;
 import seele.loli.item.ToolTier;
@@ -42,9 +41,7 @@ public final class AreaMiner {
 	 * 以及开启「仅同类方块」时的其他类型方块。
 	 * 实际挖掘与客户端轮廓预览共用此方法，确保预览始终与实际挖掘结果一致。
 	 */
-	// JDT 将 BlockPos.betweenClosed 的 Iterable<BlockPos> 元素视为 legacy（未知空值性）。
-	@SuppressWarnings("null")
-	public static List<@NonNull BlockPos> findBlocks(Level level, BlockPos center, ToolSettings settings, Direction hitFace) {
+	public static List<BlockPos> findBlocks(Level level, BlockPos center, ToolSettings settings, Direction hitFace) {
 		var radius = settings.range();
 		var shape = settings.shape();
 		// 沿背离所点击面的方向向方块内部延伸（例如击中北面 -> 向南延伸）。
@@ -96,7 +93,7 @@ public final class AreaMiner {
 		var sphereRadiusSqr = radius * radius;
 		var targetBlock = level.getBlockState(center).getBlock();
 
-		var blocks = new ArrayList<@NonNull BlockPos>();
+		var blocks = new ArrayList<BlockPos>();
 		for (var pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
 			if (!level.isInWorldBounds(pos)) {
 				continue;
@@ -125,7 +122,7 @@ public final class AreaMiner {
 	public static void mine(ServerPlayer player, ServerLevel level, BlockPos center, ItemStack tool, Direction hitFace) {
 		var settings = ToolTier.effective(tool);
 		var blocks = findBlocks(level, center, settings, hitFace);
-		var drops = new ArrayList<@NonNull ItemStack>();
+		var drops = new ArrayList<ItemStack>();
 		DropCollector.begin(drops);
 		try {
 			for (var pos : blocks) {
@@ -156,8 +153,8 @@ public final class AreaMiner {
 	}
 
 	/** 将每件具有熔炼配方的掉落物替换为其熔炼产物（保留输入数量）。 */
-	private static List<@NonNull ItemStack> smeltDrops(ServerLevel level, List<@NonNull ItemStack> drops) {
-		var smelted = new ArrayList<@NonNull ItemStack>(drops.size());
+	private static List<ItemStack> smeltDrops(ServerLevel level, List<ItemStack> drops) {
+		var smelted = new ArrayList<ItemStack>(drops.size());
 		for (var drop : drops) {
 			if (!drop.isEmpty()) {
 				smelted.add(AutoSmelt.smelt(level, drop));
@@ -170,7 +167,7 @@ public final class AreaMiner {
 	 * 将相同掉落物预先合并为满堆叠，直接放入玩家背包，
 	 * 装不下的部分则生成在被挖掘方块的位置。
 	 */
-	private static void giveDrops(ServerPlayer player, ServerLevel level, BlockPos pos, List<@NonNull ItemStack> drops) {
+	private static void giveDrops(ServerPlayer player, ServerLevel level, BlockPos pos, List<ItemStack> drops) {
 		var merged = mergeDrops(drops);
 		if (merged.isEmpty()) {
 			return;
@@ -193,8 +190,8 @@ public final class AreaMiner {
 	}
 
 	/** 将相同掉落物合并为满堆叠（遵循每种物品的最大堆叠数）。 */
-	private static List<@NonNull ItemStack> mergeDrops(List<@NonNull ItemStack> drops) {
-		var merged = new ArrayList<@NonNull ItemStack>();
+	private static List<ItemStack> mergeDrops(List<ItemStack> drops) {
+		var merged = new ArrayList<ItemStack>();
 		for (var drop : drops) {
 			if (drop.isEmpty()) {
 				continue;

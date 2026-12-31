@@ -1,7 +1,5 @@
 package seele.loli;
 
-import java.util.Objects;
-
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -39,7 +37,7 @@ import seele.loli.recipe.ToolUpgradeRecipe;
 public class LoliTool implements ModInitializer {
 	public static final String MOD_ID = "loli-tool";
 
-	public static final Logger LOGGER = Objects.requireNonNull(LoggerFactory.getLogger(MOD_ID));
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public static final ResourceKey<Item> UNIVERSAL_TOOL_KEY = ResourceKey.create(Registries.ITEM, id("universal_tool"));
 	public static final ResourceKey<CreativeModeTab> TOOLS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities"));
@@ -53,8 +51,6 @@ public class LoliTool implements ModInitializer {
 					.fireResistant());
 
 	@Override
-	// JDT 将 Registry.register(Registry<? super T>, ResourceKey<T>, T) 的泛型空值视为 legacy；实际所有参数均非空。
-	@SuppressWarnings("null")
 	public void onInitialize() {
 		Registry.register(BuiltInRegistries.ITEM, UNIVERSAL_TOOL_KEY, UNIVERSAL_TOOL);
 		Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, id("tool_upgrade"), ToolUpgradeRecipe.SERIALIZER);

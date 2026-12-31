@@ -9,7 +9,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 import seele.loli.item.ToolTier;
 import seele.loli.item.UniversalToolItem;
 import seele.loli.mixin.LivingEntityAccessor;
@@ -31,7 +30,7 @@ public final class ToolBuffs {
 	}
 
 	/** 返回玩家携带的神化（T3）氪金萝莉；没有则返回 null。 */
-	public static @Nullable ItemStack findCarriedTool(Player player) {
+	public static ItemStack findCarriedTool(Player player) {
 		var inventory = player.getInventory();
 		for (var slot = 0; slot < inventory.getContainerSize(); slot++) {
 			var stack = inventory.getItem(slot);

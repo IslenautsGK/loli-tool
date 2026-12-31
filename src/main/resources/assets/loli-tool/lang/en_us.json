@@ -36,7 +36,7 @@
   "screen.loli-tool.hud_position.top_right": "Top Right",
   "screen.loli-tool.hud_position.bottom_right": "Bottom Right",
   "hud.loli-tool.tier": "Tier %s",
-  "hud.loli-tool.range": "Range %s",
+  "hud.loli-tool.range": "Range %s×%s",
   "hud.loli-tool.shape": "Shape %s",
   "hud.loli-tool.silk": "Silk Touch %s",
   "hud.loli-tool.auto_smelt": "Auto Smelt %s",

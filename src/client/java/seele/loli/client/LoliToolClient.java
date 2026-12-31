@@ -18,7 +18,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jspecify.annotations.Nullable;
 import seele.loli.LoliTool;
 import seele.loli.client.hud.HudConfig;
 import seele.loli.client.hud.ToolHudElement;
@@ -151,7 +150,7 @@ public class LoliToolClient implements ClientModInitializer {
 	}
 
 	/** 携带的氪金萝莉中最高的夜视 gamma 亮度；均未开启时为 0。 */
-	private static float findNightVisionGamma(@Nullable LocalPlayer player) {
+	private static float findNightVisionGamma(LocalPlayer player) {
 		if (player == null) {
 			return 0.0F;
 		}
@@ -181,7 +180,7 @@ public class LoliToolClient implements ClientModInitializer {
 			case 8 -> "VIII";
 			case 9 -> "IX";
 			case 10 -> "X";
-			default -> "" + value;
+			default -> String.valueOf(value);
 		};
 	}
 }

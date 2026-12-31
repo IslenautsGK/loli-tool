@@ -3,8 +3,6 @@ package seele.loli.logic;
 import java.util.List;
 
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 /**
  * 收集一次范围挖掘过程中产生的方块掉落物，而不是为每份掉落物各生成一个 ItemEntity，
@@ -12,12 +10,12 @@ import org.jspecify.annotations.Nullable;
  * 收集目标列表由 {@link #begin(List)} 的调用方持有。
  */
 public final class DropCollector {
-	private static final ThreadLocal<@Nullable List<@NonNull ItemStack>> COLLECTED = new ThreadLocal<>();
+	private static final ThreadLocal<List<ItemStack>> COLLECTED = new ThreadLocal<>();
 
 	private DropCollector() {
 	}
 
-	public static void begin(List<@NonNull ItemStack> sink) {
+	public static void begin(List<ItemStack> sink) {
 		COLLECTED.set(sink);
 	}
 

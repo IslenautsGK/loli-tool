@@ -24,8 +24,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 /**
  * 将 {@link ObjMesh} 烘焙结果作为普通物品模型提交。
@@ -57,8 +55,8 @@ public final class ObjItemModel implements ItemModel {
 			ItemStack item,
 			ItemModelResolver resolver,
 			ItemDisplayContext displayContext,
-			@Nullable ClientLevel level,
-			@Nullable ItemOwner owner,
+			ClientLevel level,
+			ItemOwner owner,
 			int seed) {
 		output.appendModelIdentityElement(this);
 		ItemStackRenderState.LayerRenderState layer = output.newLayer();
@@ -85,8 +83,6 @@ public final class ObjItemModel implements ItemModel {
 		}
 
 		@Override
-		// JDT 将 Minecraft legacy 泛型参数 List<BakedQuad> 视为未知空值性；此处四边形均非空。
-		@SuppressWarnings("null")
 		public ItemModel bake(ItemModel.BakingContext context, Matrix4fc transformation) {
 			ModelBaker baker = context.blockModelBaker();
 			ResolvedModel resolvedModel = baker.getModel(this.modelId);
@@ -97,7 +93,7 @@ public final class ObjItemModel implements ItemModel {
 			}
 
 			Material.Baked bakedMaterial = baker.materials().get(material, resolvedModel);
-			List<@NonNull BakedQuad> quads = this.mesh.bake(bakedMaterial, baker.interner());
+			List<BakedQuad> quads = this.mesh.bake(bakedMaterial, baker.interner());
 			ModelRenderProperties properties = ModelRenderProperties.fromResolvedModel(baker, resolvedModel, textureSlots);
 			ItemQuads itemQuads = ItemQuads.split(quads);
 			Supplier<Vector3fc[]> extents = Suppliers.memoize(() -> CuboidItemModelWrapper.computeExtents(quads));
