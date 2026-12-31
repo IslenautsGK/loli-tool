@@ -86,7 +86,7 @@
 ## 资源生成
 
 模组图标由 `tools/generate_assets.py` 根据 `tools/art/anotherstar.png` 线稿生成，
-配色从 3D 物品模型贴图 `src/main/resources/assets/loli-tool/textures/item/universal_tool_3d.png`
+配色从 3D 物品模型贴图 `src/main/resources/assets/loli-tool/textures/item/universal_tool.png`
 左下角的彩色徽记区域提取：
 
 ```

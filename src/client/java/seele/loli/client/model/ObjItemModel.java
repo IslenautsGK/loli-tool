@@ -93,7 +93,7 @@ public final class ObjItemModel implements ItemModel {
 			TextureSlots textureSlots = resolvedModel.getTopTextureSlots();
 			Material material = textureSlots.getMaterial("layer0");
 			if (material == null) {
-				material = new Material(Identifier.fromNamespaceAndPath("loli-tool", "item/universal_tool_3d"));
+				material = new Material(Identifier.fromNamespaceAndPath("loli-tool", "item/universal_tool"));
 			}
 
 			Material.Baked bakedMaterial = baker.materials().get(material, resolvedModel);
